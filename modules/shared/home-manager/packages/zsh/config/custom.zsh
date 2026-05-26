@@ -68,3 +68,11 @@ clean_build() {
 
 # init zoxicde
 eval "$(zoxide init zsh)"
+
+check() {
+    if [ -z "$1" ]; then
+        echo "Sử dụng: check <tên_package>"
+        return 1
+    fi
+    hydra-check "$1" --channel unstable
+}

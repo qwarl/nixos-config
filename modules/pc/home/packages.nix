@@ -15,6 +15,7 @@
     gcc
     gemini-cli
     go # for hyprls installs
+    hydra-check
     imagemagick
     jq
     lazygit
@@ -24,10 +25,11 @@
     lutris
     mediainfo
     microsoft-edge
+    ncdu
     nil
     nixd
     nixfmt
-    nodejs_25
+    nodejs
     oversteer
     p7zip
     poppler
@@ -35,7 +37,7 @@
     qbittorrent
     rar
     resvg
-    rustdesk
+    rustdesk-flutter
     rustup
     spoofdpi
     steam
@@ -45,6 +47,7 @@
     trash-cli
     tree-sitter
     unzip
+    vlang
     wget
     wl-clipboard
     yt-dlp
