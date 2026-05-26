@@ -109,56 +109,54 @@
         pc = nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs info; };
 
-          modules =
-            common-modules ++
-            [
-              { nixpkgs.hostPlatform = system; }
-              ./hosts/pc/configuration.nix
+          modules = common-modules ++ [
+            { nixpkgs.hostPlatform = system; }
+            ./hosts/pc/configuration.nix
 
-              home-manager.nixosModules.home-manager
+            home-manager.nixosModules.home-manager
 
-              {
-                home-manager.useGlobalPkgs = true;
-                home-manager.useUserPackages = true;
-                home-manager.backupFileExtension = "backup";
-                home-manager.sharedModules = [
-                  inputs.sops-nix.homeManagerModules.sops
+            {
+              home-manager.useGlobalPkgs = true;
+              home-manager.useUserPackages = true;
+              home-manager.backupFileExtension = "backup";
+              home-manager.sharedModules = [
+                inputs.sops-nix.homeManagerModules.sops
 
-                  {
-                    imports = [
-                      ./modules/pc/home
-                      ./modules/shared/home-manager
-                    ];
-
-                    batMod = true;
-                    ezaMod = true;
-                    fdMod = true;
-                    fontsMod = true;
-                    fzfMod = true;
-                    ghMod = true;
-                    gitMod = true;
-                    mpvMod = true;
-                    neovimMod = true;
-                    ripgrepMod = true;
-                    tmuxMod = true;
-                    vscodeMod = true;
-                    weztermMod = true;
-                    yaziMod = true;
-                    zedMod = true;
-                    zoxideMod = true;
-                    zshMod = true;
-                  }
-                ];
-                home-manager.users."kde" = {
+                {
                   imports = [
-                    ./modules/users/kde.nix
-                    #   inputs.plasma-manager.homeModules.plasma-manager
+                    ./modules/pc/home
+                    ./modules/shared/home-manager
                   ];
-                };
-                home-manager.users."hyprland" = import ./modules/users/hyprland.nix;
-                home-manager.extraSpecialArgs = { inherit inputs info; };
-              }
-            ];
+
+                  batMod = true;
+                  ezaMod = true;
+                  fdMod = true;
+                  fontsMod = true;
+                  fzfMod = true;
+                  ghMod = true;
+                  gitMod = true;
+                  mpvMod = true;
+                  neovimMod = true;
+                  ripgrepMod = true;
+                  tmuxMod = true;
+                  vscodeMod = true;
+                  weztermMod = true;
+                  yaziMod = true;
+                  zedMod = true;
+                  zoxideMod = true;
+                  zshMod = true;
+                }
+              ];
+              home-manager.users."kde" = {
+                imports = [
+                  ./modules/users/kde.nix
+                  #   inputs.plasma-manager.homeModules.plasma-manager
+                ];
+              };
+              home-manager.users."hyprland" = import ./modules/users/hyprland.nix;
+              home-manager.extraSpecialArgs = { inherit inputs info; };
+            }
+          ];
         };
         server = nixpkgs.lib.nixosSystem {
           specialArgs = { inherit inputs info; };
