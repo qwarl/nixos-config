@@ -1,0 +1,5 @@
+require("general")
+require("workspaces")
+require("windowrules")
+require("startup")
+require("keybinds")
