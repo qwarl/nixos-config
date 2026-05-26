@@ -172,6 +172,12 @@
   # (e.g. man configuration.nix or on https://nixos.org/nixos/options.html).
   system.stateVersion = info.stateVersion; # Did you read the comment?
 
+  zramSwap = {
+    enable = true;
+    memoryPercent = 40;
+    algorithm = "lz4";
+  };
+
   # Enable module options (uncomment as needed)
   fcitx5Mod = true;
   hardwareAccelerated = true;
@@ -185,4 +191,5 @@
     enable = true;
     users = [ "hyprland" ];
   };
+  enableExtraSwap = true;
 }
