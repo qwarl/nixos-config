@@ -52,6 +52,7 @@ button:hover {
 #custom-nix-updates:hover,
 #battery:hover,
 #network:hover,
+#bluetooth:hover,
 #backlight:hover,
 #custom-swaync:hover,
 #idle_inhibitor:hover,
@@ -108,6 +109,7 @@ button:hover {
 #cava,
 #group-power,
 #network,
+#bluetooth,
 #custom-notification,
 #wireplumber,
 #tray,
@@ -129,8 +131,10 @@ button:hover {
 }
 
 #cpuinfo #cpu,
+#cpuinfo #memory,
 #cpuinfo #custom-cpu-temp,
 #gpuinfo #custom-gpu-usage,
+#gpuinfo #custom-gpu-vram,
 #gpuinfo #custom-gpu-temp {
     background: transparent;
     padding: 0 2px;
@@ -138,27 +142,31 @@ button:hover {
 }
 
 /* Màu mặc định cho CPU (Xanh) */
-#cpu, #custom-cpu-temp {
+#cpu, #memory, #custom-cpu-temp {
     color: @green;
 }
 
 /* Màu mặc định cho GPU (Xanh) */
-#custom-gpu-usage, #custom-gpu-temp {
+#custom-gpu-usage, #custom-gpu-vram, #custom-gpu-temp {
     color: @green;
 }
 
 /* Trạng thái Warning (Vàng) */
 #cpu.warning,
+#memory.warning,
 #custom-cpu-temp.warning,
 #custom-gpu-usage.warning,
+#custom-gpu-vram.warning,
 #custom-gpu-temp.warning {
     color: @yellow;
 }
 
 /* Trạng thái Critical (Đỏ) */
 #cpu.critical,
+#memory.critical,
 #custom-cpu-temp.critical,
 #custom-gpu-usage.critical,
+#custom-gpu-vram.critical,
 #custom-gpu-temp.critical {
     color: @red;
 }
@@ -249,6 +257,10 @@ button:hover {
 
 #network.disconnected {
     color: @red;
+}
+
+#bluetooth {
+    color: @blue;
 }
 
 #pulseaudio {

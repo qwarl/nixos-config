@@ -17,6 +17,7 @@
     "orientation": "horizontal",
     "modules": [
       "cpu",
+      "memory",
       "custom/cpu-temp"
     ]
   },
@@ -24,8 +25,14 @@
     "orientation": "horizontal",
     "modules": [
       "custom/gpu-usage",
+      "custom/gpu-vram",
       "custom/gpu-temp"
     ]
+  },
+  "custom/gpu-vram": {
+    "exec": "total=$(cat /sys/class/drm/card1/device/mem_info_vram_total); used=$(cat /sys/class/drm/card1/device/mem_info_vram_used); usage=$((used * 100 / total)); if [ \"$usage\" -gt 80 ]; then c=\"critical\"; elif [ \"$usage\" -gt 50 ]; then c=\"warning\"; else c=\"normal\"; fi; printf '{\"text\":\"  %s%%\",\"class\":\"%s\"}\\n' \"$usage\" \"$c\"",
+    "return-type": "json",
+    "interval": 2
   },
   "modules-center": [
     "custom/screenshot",
@@ -39,6 +46,7 @@
     "hyprland/language",
     "custom/nix-updates",
     "custom/warp",
+    "bluetooth",
     "network",
     "backlight",
     "battery",
@@ -53,7 +61,8 @@
     "active-only": false,
     "format": "{icon}",
     "sort-by-number": true,
-    "on-click": "activate",
+    // "on-click": "activate",
+    "on-click": "hyprctl dispatch \"hl.dsp.workspace.focus({ name = '{id}' })\"",
     "format-icons": {
       "1": "一",
       "2": "二",
@@ -72,8 +81,8 @@
     "persistent-workspaces": {
       "*": 10
     },
-    "on-scroll-up": "hyprctl dispatch workspace e-1",
-    "on-scroll-down": "hyprctl dispatch workspace e+1"
+    "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({workspace = \"e-1\"})'",
+    "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({workspace = \"e+1\"})'"
   },
   "cava": {
     "framerate": 50,
@@ -86,7 +95,16 @@
     "stereo": true,
     "bar_delimiter": 0,
     "input_delay": 2,
-    "format-icons": ["▁", "▂", "▃", "▄", "▅", "▆", "▇", "█"]
+    "format-icons": [
+      "▁",
+      "▂",
+      "▃",
+      "▄",
+      "▅",
+      "▆",
+      "▇",
+      "█"
+    ]
   },
   "custom/weather": {
     "format": "{}",
@@ -148,7 +166,17 @@
   },
   "backlight": {
     "format": "{icon}  {percent}%",
-    "format-icons": ["", "", "", "", "", "", "", "", ""]
+    "format-icons": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ]
   },
   "battery": {
     "states": {
@@ -161,7 +189,13 @@
     "format-plugged": "  {capacity}%",
     "format-alt": "{icon}  {time}",
     "interval": 30,
-    "format-icons": [" ", " ", " ", " ", " "]
+    "format-icons": [
+      " ",
+      " ",
+      " ",
+      " ",
+      " "
+    ]
   },
   "battery#bat2": {
     "bat": "BAT2"
@@ -183,7 +217,11 @@
       "hdmi": "󰡁",
       "portable": "",
       "car": "",
-      "default": ["", "", " "]
+      "default": [
+        "",
+        "",
+        " "
+      ]
     },
     "on-click-right": "$HOME/.config/waybar/modules/switch-audio profile",
     "on-click-middle": "pactl set-sink-mute @DEFAULT_SINK@ toggle",
@@ -237,8 +275,17 @@
       "critical": 80
     }
   },
+  "memory": {
+    "interval": 2,
+    "format": "  {percentage}%",
+    "states": {
+      "warning": 70,
+      "critical": 90
+    },
+    "tooltip-format": "Used: {used:0.1f}GiB / {total:0.1f}GiB"
+  },
   "custom/gpu-usage": {
-    "exec": "usage=$(cat /sys/class/drm/card1/device/gpu_busy_percent); if [ \"$usage\" -gt 80 ]; then c=\"critical\"; elif [ \"$usage\" -gt 50 ]; then c=\"warning\"; else c=\"normal\"; fi; printf '{\"text\":\"󰾲  %s%%\",\"class\":\"%s\"}\\n' \"$usage\" \"$c\"",
+    "exec": "usage=$(cat /sys/class/drm/card1/device/gpu_busy_percent); if [ \"$usage\" -gt 80 ]; then c=\"critical\"; elif [ \"$usage\" -gt 50 ]; then c=\"warning\"; else c=\"normal\"; fi; printf '{\"text\":\"󰢮  %s%%\",\"class\":\"%s\"}\\n' \"$usage\" \"$c\"",
     "return-type": "json",
     "interval": 2
   },
@@ -284,10 +331,12 @@
   },
   "network": {
     "interval": 5,
+    "format": "󰈀",
     "format-wifi": "󰖩  {essid}",
-    "format-ethernet": "󰈀 ",
+    "format-ethernet": "󰈀",
+    "format-linked": "󰈀",
     "format-disconnected": "󰖪  Disconnected",
-    "on-click": "~/.config/scripts/rofi-scripts/wifi-script/rofi-wifi-menu.sh",
+    // "on-click": "~/.config/scripts/rofi-scripts/wifi-script/rofi-wifi-menu.sh",
     "tooltip-format": "{ifname} via {gwaddr}",
     "tooltip-format-wifi": "  {ipaddr} ({signalStrength}%)",
     "tooltip-format-ethernet": "{ipaddr}/{cidr}",
@@ -310,11 +359,25 @@
   },
   "privacy": {
     "modules": [
-      { "type": "screenshare", "tooltip": true },
-      { "type": "audio-out", "tooltip": true },
-      { "type": "audio-in", "tooltip": true }
+      {
+        "type": "screenshare",
+        "tooltip": true
+      },
+      {
+        "type": "audio-out",
+        "tooltip": true
+      },
+      {
+        "type": "audio-in",
+        "tooltip": true
+      }
     ],
-    "ignore": [ { "type": "audio-in", "name": "cava" } ]
+    "ignore": [
+      {
+        "type": "audio-in",
+        "name": "cava"
+      }
+    ]
   },
   "hyprland/language": {
     "format": "  {}",
@@ -324,5 +387,16 @@
     "format": "󰹑 ",
     "on-click-middle": "/mnt/common/nixos/modules/de-wm/hyprland/settings/scripts/screenshot",
     "on-click": "hyprshot -m region --clipboard-only"
+  },
+  "bluetooth": {
+    // "format": " {status}",
+    "format": "",
+    "format-connected": " {device_alias}",
+    "format-connected-battery": " {device_alias} {device_battery_percentage}%",
+    // "format-device-preference": [ "device1", "device2" ], // preference list deciding the displayed device
+    "tooltip-format": "{controller_alias}\t{controller_address}\n\n{num_connections} connected",
+    "tooltip-format-connected": "{controller_alias}\t{controller_address}\n\n{num_connections} connected\n\n{device_enumerate}",
+    "tooltip-format-enumerate-connected": "{device_alias}\t{device_address}",
+    "tooltip-format-enumerate-connected-battery": "{device_alias}\t{device_address}\t{device_battery_percentage}%"
   }
 }

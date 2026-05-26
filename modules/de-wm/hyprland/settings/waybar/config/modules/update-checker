@@ -230,7 +230,7 @@
                 sort -u)
 
             updates=$(echo "$filtered_paths" | grep -v "^$" | wc -l)
-            tooltip=$(echo "$filtered_paths" | grep -v "^$" | awk '{printf "%s%s", (NR>1 ? "\\n" : ""), $0}')
+            tooltip=$(echo "$filtered_paths" | grep -v "^$")
             
             if [ -z "$updates" ]; then updates=0; fi
             if [ "$updates" -eq 0 ]; then tooltip="System updated"; fi
@@ -315,14 +315,14 @@
                 # Show the original tooltip content with disabled indicator and timestamp
                 if [ -n "$existing_tooltip" ] && [ "$existing_tooltip" != "System updated" ]; then
                     # Preserve the original update list with timestamp
-                    tooltip="Updates disabled (Last checked: $last_run_formatted)\n=================================================\n$existing_tooltip"
+                    tooltip=$(printf "Updates disabled (Last checked: %s)\n=================================================\n%s" "$last_run_formatted" "$existing_tooltip")
                 else
                     # Fallback if no proper tooltip exists
-                    tooltip="Updates disabled ($updates pending)\nLast checked: $last_run_formatted"
+                    tooltip=$(printf "Updates disabled (%s pending)\nLast checked: %s" "$updates" "$last_run_formatted")
                 fi
             fi
             # Output JSON without modifying the tooltip file
-            echo "{ \"text\":\"$updates\", \"alt\":\"$alt\", \"tooltip\":\"$tooltip\" }"
+            jq -nc --arg text "$updates" --arg alt "$alt" --arg tooltip "$tooltip" '{text: $text, alt: $alt, tooltip: $tooltip}'
             exit 0
         fi
 
@@ -334,7 +334,7 @@
             local alt=""
             local tooltip=""
             var_setter
-            echo "{ \"text\":\"$updates\", \"alt\":\"$alt\", \"tooltip\":\"$tooltip\" }"
+            jq -nc --arg text "$updates" --arg alt "$alt" --arg tooltip "$tooltip" '{text: $text, alt: $alt, tooltip: $tooltip}'
             exit 0
         fi
 
@@ -385,7 +385,7 @@
                       # Show previous updates while checking for new ones
                       local existing_tooltip=$(cat "$LAST_RUN_TOOLTIP" 2>/dev/null || "")
                       if [ "$updates" != "0" ] && [ -n "$existing_tooltip" ] && [ "$existing_tooltip" != "System updated" ]; then
-                          tooltip="Checking for updates... Previous check found:\n=============================================\n$existing_tooltip"
+                          tooltip=$(printf "Checking for updates... Previous check found:\n=============================================\n%s" "$existing_tooltip")
                       else
                           tooltip="Checking for updates..."
                       fi
@@ -411,11 +411,11 @@
         fi
 
         # Output JSON for Waybar
-        echo "{ \"text\":\"$updates\", \"alt\":\"$alt\", \"tooltip\":\"$tooltip\" }"
+        jq -nc --arg text "$updates" --arg alt "$alt" --arg tooltip "$tooltip" '{text: $text, alt: $alt, tooltip: $tooltip}'
     }
 
     # Error handler to ensure we always output valid JSON
-    trap 'echo "{ \"text\":\"?\", \"alt\":\"error\", \"tooltip\":\"Script error occurred\" }"' ERR
+    trap 'jq -nc --arg text "?" --arg alt "error" --arg tooltip "Script error occurred" "{text: \$text, alt: \$alt, tooltip: \$tooltip}"' ERR
 
     # Check for command-line arguments
     if [ "$1" = "toggle" ]; then
