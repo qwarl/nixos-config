@@ -11,7 +11,7 @@
     lazygit
     nil
     nixd
-    nodejs_25
+    nodejs
     nixfmt
     python314
     qbittorrent-nox
