@@ -19,11 +19,12 @@
   qt = {
     enable = true;
     platformTheme.name = "gtk";
-    style = {
-      name = "Adwaita-dark";
-      package = pkgs.adwaita-qt;
-    };
   };
+
+  home.packages = with pkgs; [
+    adwaita-qt
+    adwaita-qt6
+  ];
 
   # Environment variables for apps that read them directly
   home.sessionVariables = {
