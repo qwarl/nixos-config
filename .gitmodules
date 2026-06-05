@@ -1,3 +1,6 @@
 [submodule "modules/shared/home-manager/packages/neovim/config"]
 	path = modules/shared/home-manager/packages/neovim/config
 	url = https://github.com/qwarl/nvim.git
+[submodule "modules/shared/home-manager/packages/wezterm/config"]
+	path = modules/shared/home-manager/packages/wezterm/config
+	url = https://github.com/qwarl/wezterm-config
