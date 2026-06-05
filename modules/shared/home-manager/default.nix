@@ -1,6 +1,6 @@
 {
-    imports = [
+  imports = [
     ./variables.nix
     ./packages
-    ];
-  }
+  ];
+}

@@ -14,6 +14,7 @@
     gamescope
     gcc
     gemini-cli
+    git-lfs
     go # for hyprls installs
     hydra-check
     imagemagick

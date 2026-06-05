@@ -15,9 +15,8 @@
       inputs.home-manager.follows = "home-manager";
     };
 
-    wezterm-config = {
-      url = "github:qwarl/wezterm-config";
-      flake = false;
+    yazi = {
+      url = "github:sxyazi/yazi";
     };
 
     hyprland = {

@@ -13,8 +13,14 @@
   config = lib.mkIf config.fontsMod {
     home = {
       packages = with pkgs; [
+        # hanazono
+        maple-mono.NL-TTF-AutoHint
+        maple-mono.NL-NF-CN
+        hannom
+        jigmo
         nerd-fonts.caskaydia-mono
         nerd-fonts.fira-mono
+        nomnatong
         noto-fonts
         noto-fonts-color-emoji
         noto-fonts-cjk-sans

@@ -14,7 +14,7 @@
     ./sops.nix
     ./tmux
     ./vscode
-    ./wezterm.nix
+    ./wezterm
     ./dolphin
     ./yazi
     ./zed.nix

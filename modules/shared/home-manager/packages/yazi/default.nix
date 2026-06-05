@@ -1,4 +1,10 @@
-{ lib, config, ... }:
+{
+  lib,
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 {
 
   options = {
@@ -8,6 +14,7 @@
   config = lib.mkIf config.yaziMod {
     programs.yazi = {
       enable = true;
+      package = inputs.yazi.packages.${pkgs.stdenv.hostPlatform.system}.default;
     };
     home.file.".config/yazi".source =
       config.lib.file.mkOutOfStoreSymlink "${config.home.sessionVariables.FLAKE_PATH}/modules/shared/home-manager/packages/yazi/config";
