@@ -1,4 +1,8 @@
-{pkgs, config, lib, ...}:
+{
+  pkgs,
+  config,
+  ...
+}:
 {
   wayland = {
     windowManager = {
@@ -6,18 +10,15 @@
         enable = true;
         package = null;
         portalPackage = null;
-        settings = {
-          on = {
-            _args = [
-              "hyprland.start"
-              (lib.generators.mkLuaInline "function()\n  hl.exec_cmd(\"${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1\")\nend")
-            ];
-          };
-        };
       };
     };
   };
 
+  xdg.configFile."hypr/nix_paths.lua".text = ''
+    return {
+      polkit_agent = "${pkgs.kdePackages.polkit-kde-agent-1}/libexec/polkit-kde-authentication-agent-1",
+    }
+  '';
   xdg.configFile."hypr/keybinds.lua".source =
     config.lib.file.mkOutOfStoreSymlink "${config.home.sessionVariables.FLAKE_PATH}/modules/de-wm/hyprland/hypr/keybinds.lua";
   xdg.configFile."hypr/workspaces.lua".source =
