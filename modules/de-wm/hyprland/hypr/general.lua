@@ -174,8 +174,8 @@ hl.config({
 
 hl.config({
 	input = {
-		kb_layout = "us,us",
-		kb_variant = ",workman",
+		kb_layout = "us,vn-custom",
+		kb_variant = "",
 		kb_options = "grp:rctrl_ralt_toggle",
 		kb_model = "",
 		kb_rules = "",
