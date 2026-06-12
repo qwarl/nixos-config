@@ -88,6 +88,12 @@
   services.xserver.xkb = {
     layout = "us";
     variant = "";
+
+    extraLayouts.vn-custom = {
+      symbolsFile = ../../modules/custom-keyboard-layout/vn-optimize-v4_3;
+      languages = ["eng"];
+      description= "Custom keyboard layout v4.3";
+    };
   };
 
   # Enable CUPS to print documents.

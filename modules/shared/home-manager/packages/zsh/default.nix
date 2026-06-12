@@ -61,6 +61,7 @@
           "copybuffer" # ctrl o to copy current text in command line into clipboard
           "copyfile"
           "copypath"
+          "direnv"
           "extract"
           "gh"
           "git"

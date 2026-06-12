@@ -1,0 +1,41 @@
+xkb_symbols "custom-v3" {
+    // Kế thừa layout US chuẩn cho hàng phím số và các phím chức năng
+    include "us(basic)"
+    name[Group1]= "Custom 3-Row Layout v4.3";
+
+    // --- HÀNG PHÍM TRÊN (. d n g v  q j e i ;) ---
+    key <AD01>    {[     period,    greater        ]};
+    key <AD02>    {[          d,          D        ]};
+    key <AD03>    {[          n,          N        ]};
+    key <AD04>    {[          g,          G        ]};
+    key <AD05>    {[          v,          V        ]};
+    key <AD06>    {[          q,          Q        ]};
+    key <AD07>    {[          j,          J        ]};
+    key <AD08>    {[          e,          E        ]};
+    key <AD09>    {[          i,          I        ]};
+    key <AD10>    {[  semicolon,      colon        ]};
+
+    // --- HÀNG PHÍM GIỮA (w t c h m  x s a u o) ---
+    key <AC01>    {[          w,          W        ]};
+    key <AC02>    {[          t,          T        ]};
+    key <AC03>    {[          c,          C        ]};
+    key <AC04>    {[          h,          H        ]};
+    key <AC05>    {[          m,          M        ]};
+    key <AC06>    {[          x,          X        ]};
+    key <AC07>    {[          s,          S        ]};
+    key <AC08>    {[          a,          A        ]};
+    key <AC09>    {[          u,          U        ]};
+    key <AC10>    {[          o,          O        ]};
+
+    // --- HÀNG PHÍM DƯỚI (k p y l b  r f , z /) ---
+    key <AB01>    {[          k,          K        ]};
+    key <AB02>    {[          p,          P        ]};
+    key <AB03>    {[          y,          Y        ]};
+    key <AB04>    {[          l,          L        ]};
+    key <AB05>    {[          b,          B        ]};
+    key <AB06>    {[          r,          R        ]};
+    key <AB07>    {[          f,          F        ]};
+    key <AB08>    {[      comma,       less        ]};
+    key <AB09>    {[          z,          Z        ]};
+    key <AB10>    {[      slash,   question        ]};
+};
