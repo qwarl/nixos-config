@@ -1,7 +1,7 @@
 xkb_symbols "custom-v3" {
     // Kế thừa layout US chuẩn cho hàng phím số và các phím chức năng
     include "us(basic)"
-    name[Group1]= "Custom 3-Row Layout v4.3";
+    name[Group1]= "Custom 3-Row Layout v4.3.2";
 
     // --- HÀNG PHÍM TRÊN (. d n g v  q j e i ;) ---
     key <AD01>    {[     period,    greater        ]};
@@ -10,7 +10,7 @@ xkb_symbols "custom-v3" {
     key <AD04>    {[          g,          G        ]};
     key <AD05>    {[          v,          V        ]};
     key <AD06>    {[          q,          Q        ]};
-    key <AD07>    {[          j,          J        ]};
+    key <AD07>    {[          l,          L        ]};
     key <AD08>    {[          e,          E        ]};
     key <AD09>    {[          i,          I        ]};
     key <AD10>    {[  semicolon,      colon        ]};
@@ -25,13 +25,13 @@ xkb_symbols "custom-v3" {
     key <AC07>    {[          s,          S        ]};
     key <AC08>    {[          a,          A        ]};
     key <AC09>    {[          u,          U        ]};
-    key <AC10>    {[          o,          O        ]};
+    key <AC10>    {[          j,          J        ]};
 
     // --- HÀNG PHÍM DƯỚI (k p y l b  r f , z /) ---
     key <AB01>    {[          k,          K        ]};
     key <AB02>    {[          p,          P        ]};
     key <AB03>    {[          y,          Y        ]};
-    key <AB04>    {[          l,          L        ]};
+    key <AB04>    {[          o,          O        ]};
     key <AB05>    {[          b,          B        ]};
     key <AB06>    {[          r,          R        ]};
     key <AB07>    {[          f,          F        ]};

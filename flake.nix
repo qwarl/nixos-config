@@ -128,6 +128,7 @@
                   ];
 
                   batMod = true;
+                  direnvMod = true;
                   ezaMod = true;
                   fdMod = true;
                   fontsMod = true;

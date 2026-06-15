@@ -91,8 +91,8 @@
 
     extraLayouts.vn-custom = {
       symbolsFile = ../../modules/custom-keyboard-layout/vn-optimize-v4_3;
-      languages = ["eng"];
-      description= "Custom keyboard layout v4.3";
+      languages = [ "eng" ];
+      description = "Custom keyboard layout v4.3.2";
     };
   };
 
@@ -131,12 +131,17 @@
         isNormalUser = true;
         description = "wm";
         extraGroups = [
+          "input"
           "networkmanager"
           "wheel"
         ];
       };
     };
   };
+
+  services.udev.extraRules = ''
+    KERNEL=="uinput", MODE="777", GROUP="input", OPTIONS+="static_node=uinput"
+  '';
 
   # Install firefox.
   programs.firefox.enable = true;

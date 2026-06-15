@@ -1,6 +1,7 @@
 {
   imports = [
     ./bat.nix
+    ./direnv
     ./eza.nix
     ./fcitx5.nix
     ./fd.nix
