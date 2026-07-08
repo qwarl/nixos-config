@@ -1,9 +1,8 @@
-{ info,...}:{
+{ info, ... }: {
   home = {
-    homeDirectory = "/home/${(builtins.elemAt info.users 4).name}";
+    homeDirectory = "/home/${builtins.elemAt info.users 4}";
     stateVersion = info.stateVersion;
-    username = (builtins.elemAt info.users 4).name;
-
+    username = builtins.elemAt info.users 4;
   };
 
 }

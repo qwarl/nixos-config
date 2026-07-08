@@ -1,8 +1,8 @@
-{ info,... }:
+{ config, ... }:
 {
   home = {
     sessionVariables = {
-      FLAKE_PATH = (builtins.elemAt info.configPaths 0).path;
+      FLAKE_PATH = config.my.flakePath;
     };
   };
 }

@@ -56,17 +56,23 @@
 
       info = {
         users = [
-          { name = "hyprland"; }
-          { name = "kde"; }
-          { name = "qwarl"; }
-          { name = "quan"; }
-          { name = "server"; }
+          "hyprland"
+          "kde"
+          "qwarl"
+          "quan"
+          "server"
         ];
         stateVersion = "26.05";
-        configPaths = [
-          { path = "/mnt/common/nixos"; }
-          { path = "/home/server/nixos-config"; }
-        ];
+        configPaths = {
+          pc = {
+            kde = "/home/kde/nixos";
+            hyprland = "/mnt/common/nixos";
+          };
+
+          server = {
+            server = "/home/server/nixos-config";
+          };
+        };
         email = "quannngoc98@gmail.com";
       };
 

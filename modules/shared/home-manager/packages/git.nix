@@ -9,9 +9,9 @@
       enable = true;
       settings = {
         user.email = "${info.email}";
-        user.name = "${(builtins.elemAt info.users 2).name}";
+        user.name = builtins.elemAt info.users 2;
         safe.directory = [
-          "${(builtins.elemAt info.configPaths 0).path}"
+          config.my.flakePath
         ];
       };
     };

@@ -2,7 +2,6 @@
   pkgs,
   lib,
   config,
-  info,
   ...
 }:
 {
@@ -38,10 +37,6 @@
           src = "${pkgs.zsh-fzf-tab}/share/fzf-tab";
         }
       ];
-      sessionVariables = {
-        USERS = builtins.concatStringsSep " " (map (u: u.name) info.users);
-        CONFIG_PATHS = builtins.concatStringsSep " " (map (u: u.path) info.configPaths);
-      };
       initContent =
         let
           zshConfig = lib.mkOrder 1000 ''

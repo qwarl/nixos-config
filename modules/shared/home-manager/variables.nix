@@ -2,7 +2,7 @@
 {
   home = {
     sessionVariables = {
-      USERS = builtins.concatStringsSep " " (map (u: u.name) info.users);
+      USERS = builtins.concatStringsSep " " info.users;
     };
   };
 }
