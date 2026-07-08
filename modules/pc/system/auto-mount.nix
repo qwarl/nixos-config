@@ -1,25 +1,33 @@
 { lib, config, ... }:
 {
-
   options = {
     autoMountDrives = lib.mkEnableOption "enables automatic mounting of external drives";
     enableExtraSwap = lib.mkEnableOption "enables extra swap partition";
   };
 
-  config = lib.mkIf config.autoMountDrives {
-    # Mount external drives automatically
-    fileSystems."/mnt/common" = {
-      device = "/dev/disk/by-uuid/712CC9052F07546A";
-      fsType = "ntfs3";
-      options = [
-        "rw"
-        "umask=000"
-        "nofail"
-        "force"
+  config = lib.mkMerge [
+    # Cấu hình cho việc tự động mount ổ cứng
+    (lib.mkIf config.autoMountDrives {
+      fileSystems."/mnt/common" = {
+        device = "/dev/disk/by-uuid/712CC9052F07546A";
+        fsType = "ntfs3";
+        options = [
+          "rw"
+          "umask=000"
+          "nofail"
+          "force"
+        ];
+      };
+    })
+
+    # Cấu hình riêng cho Extra Swap
+    (lib.mkIf config.enableExtraSwap {
+      swapDevices = [
+        {
+          device = "/var/lib/swapfile";
+          size = 8 * 1024;
+        }
       ];
-    };
-    swapDevices = lib.mkIf config.enableExtraSwap [
-      { device = "/dev/disk/by-uuid/c6e99826-d05b-477d-81a7-4a60a32f1a71"; }
-    ];
-  };
+    })
+  ];
 }
