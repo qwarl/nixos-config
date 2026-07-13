@@ -12,7 +12,7 @@
     ./mpv
     ./neovim
     ./ripgrep.nix
-    ./sops.nix
+    ./sops
     ./tmux
     ./vscode
     ./wezterm

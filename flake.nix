@@ -151,6 +151,7 @@
                   zedMod = true;
                   zoxideMod = true;
                   zshMod = true;
+                  sopsMod = true;
                 }
               ];
               home-manager.users."kde" = {
@@ -196,6 +197,7 @@
                   yaziMod = true;
                   zoxideMod = true;
                   zshMod = true;
+                  sopsMod = true;
                 }
               ];
               home-manager.users.server = import ./modules/users/server.nix;
