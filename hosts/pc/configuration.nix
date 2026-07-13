@@ -13,11 +13,26 @@
     ../../modules/shared/system
 
     inputs.fcitx5-lotus.nixosModules.fcitx5-lotus
+    inputs.auto-cpufreq.nixosModules.default
   ];
 
   services.fcitx5-lotus = {
     enable = true;
     user = "hyprland";
+
+  programs.auto-cpufreq = {
+    enable = true;
+    settings = {
+      battery = {
+        ideapad_laptop_conservation_mode = true;
+        governor = "powersave";
+        turbo = "never";
+      };
+      charger = {
+        governor = "performance";
+        turbo = "auto";
+      };
+    };
   };
 
   # Bootloader.
