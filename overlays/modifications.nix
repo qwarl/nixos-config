@@ -7,5 +7,11 @@ final: prev: {
 
   clipse = prev.callPackage ../pkgs/clipse/default.nix { clipse = prev.clipse; };
 
+  waybar = prev.callPackage ../pkgs/waybar/default.nix { waybar = prev.waybar; };
+
+  # vlang 0.5.1
+  # vlang = prev.callPackage ../pkgs/vlang/default.nix { vlang = prev.vlang; };
+
   # Đây là nơi bạn sửa các package ĐÃ CÓ SẴN trong nixpkgs
 }
+
