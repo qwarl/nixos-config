@@ -124,3 +124,16 @@ desc = "Move in relative steps"
 on = ["R", "b"]
 run = "plugin recycle-bin"
 desc = "Open Recycle Bin menu"
+
+[[mgr.prepend_keymap]]
+on = ["g", "m"]
+for = "unix"
+run = "cd /mnt/common/"
+desc = "Cd to /common"
+
+[[mgr.prepend_keymap]]
+on = ["g", "m"]
+for = "windows"
+run = "cd D:\\"
+desc = "Cd to D:\\ partition"
+
