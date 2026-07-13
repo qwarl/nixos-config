@@ -1,4 +1,4 @@
-{ info, ... }:
+{ info, pkgs, ... }:
 {
   imports = [
     ../../modules/pc/home/packages.nix
@@ -8,6 +8,10 @@
     homeDirectory = "/home/${builtins.elemAt info.users 1}";
     stateVersion = info.stateVersion;
     username = builtins.elemAt info.users 1;
+
+    packages = with pkgs; [
+      libsForQt5.qtstyleplugin-kvantum
+    ];
   };
 
 }

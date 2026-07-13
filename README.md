@@ -12,6 +12,21 @@ sudo nixos-rebuild switch
 sudo nixos-rebuild switch --flake .#hostname
 ```
 
+# Dolphin "Open with Neovim" báo lỗi "Terminal konsole not found"
+
+Dolphin mặc định dùng `konsole` làm terminal. Trên Hyprland (không có KDE), cần tạo `~/.config/kdeglobals`:
+
+```ini
+[General]
+TerminalApplication=kitty
+```
+
+Đóng và mở lại Dolphin. Không cần reboot.
+
+Nguồn: https://bbs.archlinux.org/viewtopic.php?id=300170
+
+---
+
 # Hướng dẫn: sử dụng cấu hình WezTerm từ repo ngoài (với Nix Flake)
 
 Phần này mô tả ba cách phổ biến để dùng cấu hình WezTerm ngoài (fetch trực tiếp, dùng flake input, hoặc tạo symlink).
