@@ -4,7 +4,7 @@
 
 - **NixOS flake** with 3 hosts: `pc` (Hyprland desktop), `server` (headless + WireGuard), `vm` (legacy)
 - For each host, `hosts/<host>/configuration.nix` sets `networking.hostName` to match the flake host name (e.g. `pc`). Pass `--flake .#pc`, `.#server`, or `.#vm`
-- `nix-list-updates` and `update-checker` auto-detect the current host via `$(hostname)`
+- `update-checker` auto-detect the current host via `$(hostname)`
 - Entrypoint: `flake.nix` → `hosts/<host>/configuration.nix` → modular imports
 - Key dirs: `hosts/` (per-host), `modules/shared/` (system + home-manager), `modules/users/` (user profiles), `overlays/`, `pkgs/`
 - Users named after DE/WM: `hyprland`, `kde`, `server`, `quan` (VM legacy)
@@ -45,7 +45,6 @@
 
 - Preferred CLI tools: `bat` over `cat`, `eza` over `ls`, `rg` over `grep`, `fd` over `find`, `z` (zoxide) over `cd`, `yazi` over ranger, `btop` over `htop`, `dust` over `du`, `tokei` over `cloc`, `tldr` over `man`, `fastfetch` over `neofetch`
 - `rebuild <host>` / `update <host>` / `clean_build <N>` — shell functions in `custom.zsh`
-- `nix-list-updates [host]` — list packages to be updated (default: current hostname)
 - `check <package>` — check package status via `hydra-check`
 - `nix-list` → `nixos-rebuild list-generations`; `checkbuild` → `sudo nix-env -p /nix/var/nix/profiles/system --list-generations`
 - `lg` → `lazygit`; `zed` → `zeditor`; `waybarrl` → `pkill -USR2 waybar`
