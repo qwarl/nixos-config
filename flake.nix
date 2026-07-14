@@ -150,7 +150,7 @@
                   neovimMod = true;
                   ripgrepMod = true;
                   tmuxMod = true;
-                  vscodeMod = true;
+                  vscodeMod = false;
                   weztermMod = true;
                   yaziMod = true;
                   zedMod = true;

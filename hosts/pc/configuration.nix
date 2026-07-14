@@ -57,7 +57,7 @@
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  networking.hostName = "nixos"; # Define your hostname.
+  networking.hostName = "pc"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
   # Configure network proxy if necessary
@@ -192,10 +192,18 @@
   };
 
   # Open ports in the firewall.
-  networking.firewall.allowedTCPPorts = [ 30355 ];
-  networking.firewall.allowedUDPPorts = [ 30355 ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
+  networking.firewall.allowedTCPPorts = [
+    53317
+    30355
+    80
+    443
+  ];
+  networking.firewall.allowedUDPPorts = [
+    53317
+    30355
+    80
+    443
+  ];
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
@@ -207,7 +215,7 @@
 
   zramSwap = {
     enable = true;
-    memoryPercent = 40;
+    memoryPercent = 50;
     algorithm = "lz4";
   };
 

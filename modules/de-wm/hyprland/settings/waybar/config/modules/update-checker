@@ -12,7 +12,7 @@
     LAST_RUN_TOOLTIP="$CACHE_DIR/nix-update-tooltip"
     BOOT_MARKER_FILE="$CACHE_DIR/nix-update-boot-marker"  # Marker file to detect boot/resume
     TOGGLE_FILE="$CACHE_DIR/nix-update-toggle"  # Toggle file to enable/disable update checking
-    HOSTNAME="pc"
+    HOSTNAME=$(hostname)
     # The grace period prevents the update checker from running immediately after:
     # 1. First boot - when the system has just started up
     # 2. Resume from hibernation/suspension - when the system has just woken up
