@@ -6,7 +6,7 @@
     ./fcitx5.nix
     ./fd.nix
     ./font.nix
-    ./fzf.nix
+    ./fzf
     ./gh-cli.nix
     ./git.nix
     ./mpv

@@ -9,6 +9,18 @@
       enable = true;
       ignores = [
         ".git/"
+        ".cache/"
+        "node_modules/"
+        "target/"
+        "__pycache__/"
+        "*.pyc"
+        ".venv/"
+        "venv/"
+        ".tox/"
+        ".mypy_cache/"
+        ".pytest_cache/"
+        ".sass-cache/"
+        ".DS_Store"
       ];
       hidden = true;
     };
