@@ -1,454 +1,650 @@
-----------------------
--- #example ytdl_preload.conf
--- # make sure lines do not have trailing whitespace
--- # ytdl_opt has no sanity check and should be formatted exactly how it would appear in yt-dlp CLI, they are split into a key/value pair on whitespace
--- # at least on Windows, do not escape '\' in temp, just us a single one for each divider
+-- protocol_hook.lua
+-- handlers.json: https://searchfox.org/mozilla-central/source/uriloader/exthandler/tests/unit/handlers.json
+-- named pipe: mpv.exe --input-ipc-server=\\.\pipe\mpvsocket
 
--- #temp=R:\ytdltest
--- #ytdl_opt1=-r 50k
--- #ytdl_opt2=-N 5
--- #ytdl_opt#=etc
-----------------------
-local nextIndex
-local caught = true
--- local pop = false
-local ytdl = "yt-dlp"
-local utils = require("mp.utils")
+local utils = require 'mp.utils'
+local msg = require 'mp.msg'
+local opts = require "mp.options"
 
-local options = require("mp.options")
-local opts = {
-	temp = "~/tmp-mpv",
-	ytdl_opt1 = "",
-	ytdl_opt2 = "",
-	ytdl_opt3 = "",
-	ytdl_opt4 = "",
-	ytdl_opt5 = "",
-	ytdl_opt6 = "",
-	ytdl_opt7 = "",
-	ytdl_opt8 = "",
-	ytdl_opt9 = "",
+local options = {
+    cwd = '',
+    ipcMode = false,
+    proxy = '',
+    nogeometry = true,
+    stream_quality = '720p,best,worst',
 }
-options.read_options(opts, "ytdl_preload")
-local additionalOpts = {}
-for k, v in pairs(opts) do
-	if k:find("ytdl_opt%d") and v ~= "" then
-		additionalOpts[k] = v
-		-- print("entry")
-		-- print(k .. v)
-	end
-end
-local cachePath = opts.temp
 
-local chapter_list = {}
-local json = ""
-local filesToDelete = {}
+opts.read_options(options, "protocol_hook")
 
-local function exists(file)
-	local ok, err, code = os.rename(file, file)
-	if not ok then
-		if code == 13 then -- Permission denied, but it exists
-			return true
-		end
-	end
-	return ok, err
+
+-- MPV folder
+local cwd = options.cwd
+--Beta feature, Windows only (for now), true = on, false = off. check -- named pipe
+local ipcMode = options.ipcMode
+local proxy = options.proxy
+print(proxy)
+if proxy == '' then
+    proxy = false
 end
-local function useNewLoadfile()
-	for _, c in pairs(mp.get_property_native("command-list")) do
-		if c["name"] == "loadfile" then
-			for _, a in pairs(c["args"]) do
-				if a["name"] == "index" then
-					return true
-				end
-			end
-		end
-	end
-end
---from ytdl_hook
-local function time_to_secs(time_string)
-	local ret
-	local a, b, c = time_string:match("(%d+):(%d%d?):(%d%d)")
-	if a ~= nil then
-		ret = (a * 3600 + b * 60 + c)
-	else
-		a, b = time_string:match("(%d%d?):(%d%d)")
-		if a ~= nil then
-			ret = (a * 60 + b)
-		end
-	end
-	return ret
-end
-local function extract_chapters(data, video_length)
-	local ret = {}
-	for line in data:gmatch("[^\r\n]+") do
-		local time = time_to_secs(line)
-		if time and (time < video_length) then
-			table.insert(ret, { time = time, title = line })
-		end
-	end
-	table.sort(ret, function(a, b)
-		return a.time < b.time
-	end)
-	return ret
-end
-local function chapters()
-	if json.chapters then
-		for i = 1, #json.chapters do
-			local chapter = json.chapters[i]
-			local title = chapter.title or ""
-			if title == "" then
-				title = string.format("Chapter %02d", i)
-			end
-			table.insert(chapter_list, { time = chapter.start_time, title = title })
-		end
-	elseif not (json.description == nil) and not (json.duration == nil) then
-		chapter_list = extract_chapters(json.description, json.duration)
-	end
-end
---end ytdl_hook
-local title = ""
-local fVideo = ""
-local fAudio = ""
-local function load_files(dtitle, destination, audio, wait)
-	if wait then
-		if exists(destination .. ".mka") then
-			print("---wait success: found mka---")
-			audio = "audio-file=" .. destination .. ".mka,"
-		else
-			print("---could not find mka after wait, audio may be missing---")
-		end
-	end
-	-- if audio ~= "" then
-	--  table.insert(filesToDelete, destination .. ".mka")
-	-- end
-	-- table.insert(filesToDelete, destination .. ".mkv")
-	dtitle = dtitle:gsub("-" .. ("[%w_-]"):rep(11) .. "$", "")
-	dtitle = dtitle:gsub("^" .. ("%d"):rep(10) .. "%-", "")
-	if useNewLoadfile() then
-		mp.commandv(
-			"loadfile",
-			destination .. ".mkv",
-			"append",
-			-1,
-			audio .. 'force-media-title="' .. dtitle .. '",demuxer-max-back-bytes=1MiB,demuxer-max-bytes=3MiB,ytdl=no'
-		)
-	else
-		mp.commandv(
-			"loadfile",
-			destination .. ".mkv",
-			"append",
-			audio .. 'force-media-title="' .. dtitle .. '",demuxer-max-back-bytes=1MiB,demuxer-max-bytes=3MiB,ytdl=no'
-		) --,sub-file="..destination..".en.vtt") --in case they are not set up to autoload
-	end
-	mp.commandv("playlist_move", mp.get_property("playlist-count") - 1, nextIndex)
-	mp.commandv("playlist_remove", nextIndex + 1)
-	caught = true
-	title = ""
-	-- pop = true
+print(proxy)
+local nogeometry = options.nogeometry
+local stream_quality = options.stream_quality
+
+print(cwd)
+
+local function getOS()
+    local BinaryFormat = package.cpath
+    --print(BinaryFormat)
+    if BinaryFormat:match("dll$") then
+        return "Windows"
+    elseif BinaryFormat:match("so$") then
+        if BinaryFormat:match("homebrew") then
+            return "MacOS"
+        else
+            return "Linux"
+        end
+    elseif BinaryFormat:match("dylib$") then
+        return "MacOS"
+    end
 end
 
-local listenID = ""
-local function listener(event)
-	if not caught and event.prefix == mp.get_script_name() and string.find(event.text, listenID) then
-		local destination = string.match(event.text, "%[download%] Destination: (.+).mkv")
-			or string.match(event.text, "%[download%] (.+).mkv has already been downloaded")
-		-- if destination then print("---"..cachePath) end;
-		if destination and string.find(destination, string.gsub(cachePath, "~/", "")) then
-			-- print(listenID)
-			mp.unregister_event(listener)
-			_, title = utils.split_path(destination)
-			local audio = ""
-			if fAudio == "" then
-				load_files(title, destination, audio, false)
-			else
-				if exists(destination .. ".mka") then
-					audio = "audio-file=" .. destination .. ".mka,"
-					load_files(title, destination, audio, false)
-				else
-					print("---expected mka but could not find it, waiting for 2 seconds---")
-					mp.add_timeout(2, function()
-						load_files(title, destination, audio, true)
-					end)
-				end
-			end
-		end
-	end
+local function exedir()
+    --local path1 = debug.getinfo(1).source
+    local path = mp.command_native({'expand-path', '~~home/'})
+    print(path)
+    path = path:gsub('/portable_config.*', '')
+    print(path)
+    return path
 end
 
---from ytdl_hook
-mp.add_hook("on_preloaded", 10, function()
-	if string.find(mp.get_property("path"), cachePath) then
-		chapters()
-		if next(chapter_list) ~= nil then
-			mp.set_property_native("chapter-list", chapter_list)
-			chapter_list = {}
-			json = ""
-		end
-	end
-end)
---end ytdl_hook
-function dump(o)
-	if type(o) == "table" then
-		local s = "{ "
-		for k, v in pairs(o) do
-			if type(k) ~= "number" then
-				k = '"' .. k .. '"'
-			end
-			s = s .. "[" .. k .. "] = " .. dump(v) .. ","
-		end
-		return s .. "} "
-	else
-		return tostring(o)
-	end
+local osv = getOS()
+if cwd == '' then
+    cwd = exedir()
+    print(cwd)
 end
 
-local function addOPTS(old)
-	for k, v in pairs(additionalOpts) do
-		-- print(k)
-		if string.find(v, "%s") then
-			for l, w in string.gmatch(v, "([-%w]+) (.+)") do
-				table.insert(old, l)
-				table.insert(old, w)
-			end
-		else
-			table.insert(old, v)
-		end
-	end
-	-- print(dump(old))
-	return old
+--[[function getOS(cmd, raw)
+  local f = assert(io.popen(cmd, 'r'))
+  local s = assert(f:read('*a'))
+  f:close()
+  if raw then return s end
+  s = string.gsub(s, '^%s+', '')
+  s = string.gsub(s, '%s+$', '')
+  s = string.gsub(s, '[\n\r]+', ' ')
+  return s
 end
 
-local AudioDownloadHandle = {}
-local VideoDownloadHandle = {}
-local JsonDownloadHandle = {}
-local function download_files(id, success, result, error)
-	if result.killed_by_us then
-		return
-	end
-	local jfile = cachePath .. "/" .. id .. ".json"
-
-	local jfileIO = io.open(jfile, "w")
-	jfileIO:write(result.stdout)
-	jfileIO:close()
-	json = utils.parse_json(result.stdout)
-	-- print(dump(json))
-	if json.requested_downloads[1].requested_formats ~= nil then
-		local args = {
-			ytdl,
-			"--no-continue",
-			"-q",
-			"-f",
-			fAudio,
-			"--restrict-filenames",
-			"--no-playlist",
-			"--no-part",
-			"-o",
-			cachePath .. "/" .. id .. "-%(title)s-%(id)s.mka",
-			"--load-info-json",
-			jfile,
-		}
-		args = addOPTS(args)
-		AudioDownloadHandle = mp.command_native_async({
-			name = "subprocess",
-			args = args,
-			playback_only = false,
-		}, function() end)
-	else
-		fAudio = ""
-		fVideo = fVideo:gsub("bestvideo", "best")
-		fVideo = fVideo:gsub("bv", "best")
+function getOS()
+	-- ask LuaJIT first
+	if jit then
+		return jit.os
 	end
 
-	local args = {
-		ytdl,
-		"--no-continue",
-		"-f",
-		fVideo .. "/best",
-		"--restrict-filenames",
-		"--no-playlist",
-		"--no-part",
-		"-o",
-		cachePath .. "/" .. id .. "-%(title)s-%(id)s.mkv",
-		"--load-info-json",
-		jfile,
-	}
-	args = addOPTS(args)
-	VideoDownloadHandle = mp.command_native_async({
-		name = "subprocess",
-		args = args,
-		playback_only = false,
-	}, function() end)
+	-- Unix, Linux variants
+	local fh,err = assert(io.popen("uname -o 2>/dev/null","r"))
+	if fh then
+		osname = fh:read()
+	end
+
+	return osname or "Windows"
 end
 
-local function DL()
-	local index = tonumber(mp.get_property("playlist-pos"))
-	if
-		mp.get_property("playlist/" .. index .. "/filename"):find("/videos$")
-		and mp.get_property("playlist/" .. index + 1 .. "/filename"):find("/shorts$")
-	then
-		return
-	end
-	if
-		tonumber(mp.get_property("playlist-pos-1")) > 0
-		and mp.get_property("playlist-pos-1") ~= mp.get_property("playlist-count")
-	then
-		nextIndex = index + 1
-		local nextFile = mp.get_property("playlist/" .. nextIndex .. "/filename")
-		if nextFile and caught and nextFile:find("://", 0, false) then
-			caught = false
-			mp.enable_messages("info")
-			mp.register_event("log-message", listener)
-			local ytFormat = mp.get_property("ytdl-format")
-			fVideo = string.match(ytFormat, "(.+)%+.+//?") or "bestvideo"
-			fAudio = string.match(ytFormat, ".+%+(.+)//?") or "bestaudio"
-			-- print("start"..nextFile)
-			listenID = tostring(os.time())
-			local args = {
-				ytdl,
-				"--dump-single-json",
-				"--no-simulate",
-				"--skip-download",
-				"--restrict-filenames",
-				"--no-playlist",
-				"--sub-lang",
-				"en",
-				"--write-sub",
-				"--no-part",
-				"-o",
-				cachePath .. "/" .. listenID .. "-%(title)s-%(id)s.%(ext)s",
-				nextFile,
-			}
-			args = addOPTS(args)
-			-- print(dump(args))
-			table.insert(filesToDelete, listenID)
-			JsonDownloadHandle = mp.command_native_async({
-				name = "subprocess",
-				args = args,
-				capture_stdout = true,
-				capture_stderr = true,
-				playback_only = false,
-			}, function(...)
-				download_files(listenID, ...)
-			end)
-		end
-	end
+print(getOS())]]--
+
+
+
+--print(getOS())
+
+local function parseqs(url)
+    -- return 0-based index to use with --playlist-start
+
+    local query = url:match("%?.+")
+    if not query then return nil end
+
+    local args = {}
+    for arg, param in query:gmatch("(%a+)=([^&?]+)") do
+        if arg and param then
+            args[arg] = param
+        end
+    end
+    return args
 end
 
-local function clearCache()
-	-- print(pop)
-
-	--if pop == true then
-	mp.abort_async_command(AudioDownloadHandle)
-	mp.abort_async_command(VideoDownloadHandle)
-	mp.abort_async_command(JsonDownloadHandle)
-	-- for k, v in pairs(filesToDelete) do
-	--  print("remove: " .. v)
-	--  os.remove(v)
-	-- end
-	local ftd = io.open(cachePath .. "/temp.files", "a")
-	for k, v in pairs(filesToDelete) do
-		ftd:write(v .. "\n")
-		if package.config:sub(1, 1) ~= "/" then
-			os.execute('del /Q /F "' .. cachePath .. "\\" .. v .. '*"')
-		else
-			os.execute("rm -f " .. cachePath .. "/" .. v .. "*")
-		end
-	end
-	ftd:close()
-	print("clear")
-	mp.command("quit")
-	--end
+local function dump(o)
+   if type(o) == 'table' then
+      local s = '{ '
+      for k,v in pairs(o) do
+         if type(k) ~= 'number' then k = '"'..k..'"' end
+         s = s .. '['..k..'] = ' .. dump(v) .. ','
+      end
+      return s .. '} '
+   else
+      return tostring(o)
+   end
 end
-mp.add_hook("on_unload", 50, function()
-	-- mp.abort_async_command(AudioDownloadHandle)
-	-- mp.abort_async_command(VideoDownloadHandle)
-	mp.abort_async_command(JsonDownloadHandle)
-	mp.unregister_event(listener)
-	caught = true
-	listenID = "resetYtdlPreloadListener"
-	-- print(listenID)
-end)
 
-local skipInitial
-mp.observe_property("playlist-count", "number", function()
-	if skipInitial then
-		DL()
-	else
-		skipInitial = true
-	end
-end)
+local function split(text, delim)
+    -- returns an array of fields based on text and delimiter (one character only)
+    local result = {}
+    local magic = "().%+-*?[]^$"
 
---from ytdl_hook
-local platform_is_windows = (package.config:sub(1, 1) == "\\")
-local o = {
-	exclude = "",
-	try_ytdl_first = false,
-	use_manifests = false,
-	all_formats = false,
-	force_all_formats = true,
-	ytdl_path = "",
-}
-local paths_to_search = { "yt-dlp", "yt-dlp_x86", "youtube-dl" }
---local options = require 'mp.options'
-options.read_options(o, "ytdl_hook")
+    if delim == nil then
+        delim = "%s"
+    elseif string.find(delim, magic, 1, true) then
+        -- escape magic
+        delim = "%"..delim
+    end
 
-local separator = platform_is_windows and ";" or ":"
-if o.ytdl_path:match("[^" .. separator .. "]") then
-	paths_to_search = {}
-	for path in o.ytdl_path:gmatch("[^" .. separator .. "]+") do
-		table.insert(paths_to_search, path)
-	end
+    local pattern = "[^"..delim.."]+"
+    for w in string.gmatch(text, pattern) do
+        table.insert(result, w)
+    end
+    return result
+end
+
+local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/' -- You will need this for encoding/decoding
+-- encoding
+local function enc(data)
+    return ((data:gsub('.', function(x)
+        local r,b='',x:byte()
+        for i=8,1,-1 do r=r..(b%2^i-b%2^(i-1)>0 and '1' or '0') end
+        return r;
+    end)..'0000'):gsub('%d%d%d?%d?%d?%d?', function(x)
+        if (#x < 6) then return '' end
+        local c=0
+        for i=1,6 do c=c+(x:sub(i,i)=='1' and 2^(6-i) or 0) end
+        return b:sub(c+1,c+1)
+    end)..({ '', '==', '=' })[#data%3+1])
+end
+
+-- decoding
+local function dec(data)
+    data = string.gsub(data, '[^'..b..'=]', '')
+    return (data:gsub('.', function(x)
+        if (x == '=') then return '' end
+        local r,f='',(b:find(x)-1)
+        for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and '1' or '0') end
+        return r;
+    end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
+        if (#x ~= 8) then return '' end
+        local c=0
+        for i=1,8 do c=c+(x:sub(i,i)=='1' and 2^(8-i) or 0) end
+            return string.char(c)
+    end))
+end
+
+local function atobUrl(url)
+    url = string.gsub(url, '_', '/')
+    url = string.gsub(url, '-', '+')
+    url = dec(url)
+    return url
+end
+
+local function regexEscape(str)
+    return str:gsub("[%(%)%.%%%+%-%*%?%[%^%$%]]", "%%%1")
+end
+-- you can use return and set your own name if you do require() or dofile()
+
+-- like this: str_replace = require("string-replace")
+-- return function (str, this, that) -- modify the line below for the above to work
+local function replace (str, this, that)
+    return str:gsub(regexEscape(this), that:gsub("%%", "%%%%")) -- only % needs to be escaped for 'that'
 end
 
 local function exec(args)
-	local ret = mp.command_native({
+    print("Running: " .. table.concat(args, " "))
+
+    return mp.command_native({
+        name = "subprocess",
+        args = args,
+        capture_stdout = true,
+        capture_stderr = true,
+    })
+end
+
+local function stripqs(s)
+    return string.gsub(s, '&.*', '')
+end
+
+local function escapeqs(s)
+    return string.gsub(s, '&', '^&')
+end
+
+function magiclines(s)
+        if s:sub(-1)~="\n" then s=s.."\n" end
+        return s:gmatch("(.-)\n")
+end
+
+local function getDomain(url)
+    return split(url, '/')[2]
+end
+
+local function livestreamer(url, referer, proxy, hls)
+    print('Streamlink: '..url)
+    local url2 = '"'..url..'"'
+    local cmd = ''
+    local cmd2 = url2..' '..stream_quality..' '
+    --local cmdconfig = ''
+    local cmdconfig = ' --config='..cwd..'/streamlink.conf'
+    if osv == 'Windows' then
+        cmd = 'run '..cwd..'/streamlink/bin/streamlink.exe '
+    else
+        cmd = 'run streamlink '
+    end
+    --if (url:find("hls://") == 1) then
+    if (hls == true) then
+        cmdconfig = cmdconfig..' --player-args=--demuxer-lavf-format=mpegts '
+    end
+    if proxy ~= false then
+        cmd2 = cmd2..'--http-proxy='..proxy..'/'
+    end
+    print(referer)
+
+    cmd = cmd..cmd2..cmdconfig
+    if referer ~= '' then
+        cmd = cmd..' --http-header=Referer='..referer
+    end
+    print(cmd)
+    mp.command(cmd)
+    --mp.command('quit')
+end
+
+-- Thank to pTalent: https://voz.vn/t/tong-hop-nhung-addon-chat-cho-firefox-pc-mobile.682181/post-27975348
+local function iptv(url, referer, proxy, hls)
+    print('IPTV: '..url)
+    local url2 = '"'..url..'"'
+    local playlist = false
+    --if (url:find("hls://") == 1) then
+    if (hls == true) then
+        playlist = true
+        --url = string.gsub(url, 'hls:', 'https:')
+    end
+
+    local curlpath = ''
+    local mpvpath = ''
+    local cmdcurl = ''
+    local cmdmpv = ''
+    local stdout = ''
+    local stdfin = ''
+    local domain = getDomain(url)
+    print(domain)
+    print(dump(split(url, '/')))
+    if osv == 'Windows' then
+        curlpath = cwd..'/curl.exe '
+    else
+        curlpath = 'curl '
+    end
+    if osv == 'Windows' then
+        mpvpath = 'run '..cwd..'/mpv.exe '
+    else
+        mpvpath = 'mpv curl '
+    end
+
+	local args = {curlpath, url, "-L", '-s'}
+    print(dump(args))
+	local p = mp.command_native{
 		name = "subprocess",
-		args = args,
 		capture_stdout = true,
-		capture_stderr = true,
-	})
-	return ret.status, ret.stdout, ret, ret.killed_by_us
+		playback_only = false,
+		args = args
+	}
+	if p.stdout then
+        for line in magiclines(p.stdout) do
+            if (line:find('/') == 1) then
+                stdout = stdout..'https://'..domain..line..'\n'
+            else
+                stdout = stdout..line..'\n'
+            end
+        end
+        --stdout = string.gsub(stdout, '/hls/', 'https://'..domain..'/hls/')
+        print(stdout)
+        f = io.open(cwd..'/dummy.m3u8', 'w')
+        f:write(stdout)
+        f:close()
+
+        if playlist == true then
+            mp.commandv('set', 'ytdl', 'no')
+            mp.commandv('set', 'prefetch-playlist', 'yes')
+            mp.commandv('set', 'demuxer-lavf-format', 'mpegts')
+            mp.commandv('loadlist', cwd..'/dummy.m3u8')
+        else
+            mp.commandv('loadfile', cwd..'/dummy.m3u8')
+        end
+	end
+
+    --cmdcurl = curlpath..' -L '..url2..' -o magicList.m3u8'
+    --cmdmpv = mpvpath..' magicList.m3u8'
+    --mp.command(cmdcurl)
+    --mp.command(cmdmpv)
+    --mp.commandv('loadfile', 'magicList.m3u8')
+    --mp.command('quit')
 end
 
-local msg = require("mp.msg")
-local command = {}
-for _, path in pairs(paths_to_search) do
-	-- search for youtube-dl in mpv's config dir
-	local exesuf = platform_is_windows and ".exe" or ""
-	local ytdl_cmd = mp.find_config_file(path .. exesuf)
-	if ytdl_cmd then
-		msg.verbose("Found youtube-dl at: " .. ytdl_cmd)
-		ytdl = ytdl_cmd
-		break
-	else
-		msg.verbose("No youtube-dl found with path " .. path .. exesuf .. " in config directories")
-		--search in PATH
-		command[1] = path
-		es, json, result, aborted = exec(command)
-		if result.error_string == "init" then
-			msg.verbose("youtube-dl with path " .. path .. exesuf .. " not found in PATH or not enough permissions")
-		else
-			msg.verbose("Found youtube-dl with path " .. path .. exesuf .. " in PATH")
-			ytdl = path
-			break
-		end
-	end
-end
---end ytdl_hook
+local function mpv(url, referer, proxy, command)
+    print('MPV: '..url)
+    local url2 = '"'..url..'"'
+    local cmd = ''
+    if osv == 'Windows' then
+        cmd = 'run '..cwd..'/mpv.exe '
+    else
+        cmd = 'run mpv '
+    end
+    if proxy ~= false then
+        cmd = cmd..'--http-proxy='..proxy..'/'
+    end
+    if command then
+        url2 = string.gsub(url2, '?geometry', '?geometry2')
+        cmd = cmd..' '..command
+    end
+    cmd = cmd..' '..url2
 
-mp.register_event("start-file", DL)
-mp.register_event("shutdown", clearCache)
-local ftd = io.open(cachePath .. "/temp.files", "r")
-while ftd ~= nil do
-	local line = ftd:read()
-	if line == nil or line == "" then
-		ftd:close()
-		io.open(cachePath .. "/temp.files", "w"):close()
-		break
-	end
-	-- print("DEL::"..line)
-	if package.config:sub(1, 1) ~= "/" then
-		os.execute('del /Q /F "' .. cachePath .. "\\" .. line .. '*" >nul 2>nul')
-	else
-		os.execute("rm -f " .. cachePath .. "/" .. line .. "* &> /dev/null")
-	end
+    --print(cmd)
+    mp.command(cmd)
+    --mp.command('quit')
 end
+
+local function EA(url, referer, app)
+    print('EA: '..url)
+    local url2 = '"'..url..'"'
+    local cmd = 'run '..app..' '..url2
+    mp.command(cmd)
+    --mp.command('quit')
+end
+
+local function ytdl(url, referer, mode)
+    print('YTDL: '..url)
+    local url2 = '"'..url..'"'
+    local cmd = ''
+    local cmd2 = ''
+    if osv == 'Windows' then
+        cmd = 'run cmd /c cd /d '..cwd..' && start yt-dlp.exe '
+    else
+        cmd = 'run yt-dlp '
+    end
+    if mode == 'audio' then
+        cmd2 = ' -f ba --extract-audio '
+    --else
+    --    cmd2 = ' -f bv+ba/b '
+    end
+    cmd = cmd..cmd2..url2
+    mp.command(cmd)
+    --mp.command('quit')
+end
+
+local function exec2(args)
+    local ret = utils.subprocess({args = args})
+    return ret.status, ret.stdout, ret
+end
+
+local function gallery(url, referer)
+    local es, urls, result = exec2({"gallery-dl", "-g", url})
+    print(urls)
+    if (es < 0) or (urls == nil) or (urls == "") then
+        msg.error("failed to get album list.")
+    end
+    msg.info(urls)
+    mp.commandv("loadlist", "memory://" .. urls)
+end
+
+local function ipc(url, mode)
+    local cmd = 'run cmd /c echo loadfile '..url..' '..mode..' >\\\\.\\pipe\\mpvsocket'
+    --print(cmd)
+    mp.command(cmd)
+end
+
+local function piper(url, mode, proxy, hls)
+    --yt-dlp -o - https://www.douyu.com/5092355
+    print(proxy)
+    local url = escapeqs(url)
+    local playlist = false
+    --if (url:find("hls://") == 1) then
+    if (hls == true) then
+        playlist = true
+        --url = string.gsub(url, 'hls:', 'https:')
+    end
+    local cmd = ''
+    local audiourl = ''
+    local audiocmd = ''
+	local args = {'yt-dlp', '-f', 'ba', '-g', url}
+    local quality = '-f bv[height^>=?1080][vcodec*=?avc1]'
+    local mpvcmd =''
+    local ytdlcmd = ''
+    --print(dump(args))
+    if string.find(url, 'youtube.com') then
+        local p = mp.command_native{
+            name = "subprocess",
+            capture_stdout = true,
+            playback_only = false,
+            args = args
+        }
+        if p.stdout then
+            audiourl = p.stdout
+        end
+        audiourl = escapeqs(audiourl)
+        audiocmd = ' --audio-file='..audiourl
+    else
+        quality = ''
+        audiocmd = ''
+    end
+    if audiocmd ~= '' then
+        mpvcmd = mpvcmd..' '..audiocmd
+    end
+    if proxy ~= false then
+        mpvcmd = mpvcmd..' '..'--http-proxy='..proxy
+        ytdlcmd = ytdlcmd..' '..'--proxy='..proxy
+    end
+    if playlist ~= false then
+        mpvcmd = mpvcmd..' '..'--demuxer-lavf-format=mpegts'
+    end
+    if quality ~= '' then
+        ytdlcmd = ytdlcmd..' '..quality
+    end
+    if osv == 'Windows' then
+        cmd = 'run cmd /c cd /d '..cwd..' && yt-dlp.exe '..ytdlcmd..' -o - '..url..' | mpv.exe -'..mpvcmd
+    else
+        cmd = 'run yt-dlp '..ytdlcmd..' -o - '..url..' | mpv -'..mpvcmd
+    end
+    print(cmd)
+    print(cwd)
+    mp.command(cmd)
+end
+
+--print(dump(mp))
+--print(mp.find_config_file('.'))
+--print(utils.join_path(mp.find_config_file('.'),"streamlink"))
+--print(dump(debug.getinfo(1)))
+--print(debug.getinfo(1).source)
+--current_dir=io.popen"cd":read'*l'
+--print(current_dir)
+--print(package.path)
+--print(package.cpath)
+--print(os.getenv('PATH'))
+print(dump(options))
+
+
+
+if ipcMode == true then
+    local ipc = mp.get_property("input-ipc-server", "")
+    if ipc ~= "" then
+        ipcMode = false
+    end
+end
+
+local hook_count = 0
+
+mp.add_hook("on_load", 1, function()
+    local mode = 'append-play'
+    local referer = ''
+    local ourl = mp.get_property("stream-open-filename", "")
+    local url = ourl
+    local qs = {}
+    local autopip = false
+    local start = false
+    local audio = false
+    local playlist = false
+    local pipe = false
+    local hls = false
+    if osv == 'MacOS' then
+        url = 'mpv://'..url
+    end
+    if (url:find("mpv://") ~= 1) then
+        print("not a mpv url: " .. url)
+        return
+    end
+    --mp.set_property("stream-open-filename", "memory://")
+    --mp.commandv('playlist-clear')
+    --mp.commandv('playlist-remove', 'current')
+    local arr = split(url, '/')
+    if arr[1] == 'mpv:' then
+        url = atobUrl(arr[3])
+        if (url:find("data:") == 1) then
+            url = atobUrl(split(url, ',')[2])
+            --print(url)
+        end
+        if arr[4] then
+            qs = parseqs(arr[4])
+        end
+        local function subadd()
+            local subs = qs['subs']
+            subs = atobUrl(subs)
+            mp.commandv('sub-add', subs)
+        end
+        local function cleanup()
+            mp.commandv("playlist-remove", "0")
+        end
+        --mp.register_event("file-loaded", cleanup)
+        if qs['subs'] then
+            mp.register_event("file-loaded", subadd)
+        end
+        if qs['referer'] then
+            referer = qs['referer']
+            referer = atobUrl(referer)
+            print(referer)
+        end
+        if qs['autopip'] then
+            autopip = true
+            ourl = string.gsub(ourl, '?autopip=1', '')
+        end
+        if qs['hls'] then
+            hls = true
+        end
+        if qs['start'] then
+            start = qs['start']
+        end
+        if arr[2] == 'mpv69' then
+            arr[2] = 'play'
+            proxy = 'http://127.0.0.1:9966'
+        end
+        if arr[2] == 'ls69' then
+            arr[2] = 'stream'
+            proxy = 'http://127.0.0.1:9966'
+        end
+        if arr[2] == 'mpva' then
+            arr[2] = 'play'
+            audio = true
+        end
+        if arr[2] == 'mpvp' or arr[2] == 'list' then
+            arr[2] = 'play'
+            mp.commandv('set', 'ytdl', 'no')
+            playlist = true
+        end
+        if arr[2] == 'mpvi' then
+            arr[2] = 'play'
+            autopip = true
+        end
+        if arr[2] == 'mpvy' then
+            arr[2] = 'play'
+            pipe = true
+        end
+        if arr[2] == 'ytdla' then
+            arr[2] = 'ytdl'
+            audio = true
+        end
+        if referer ~= '' then
+            mp.commandv('set', 'http-header-fields', 'Referer: '..referer)
+        end
+        if proxy ~= false then
+            local ytdlrawoptions = mp.get_property_native('ytdl-raw-options', '')
+            --print(dump(ytdlrawoptions))
+            ytdlrawoptions['proxy'] = proxy
+            --mp.commandv('set', 'http-proxy', proxy..'/')
+            --mp.commandv('set', 'ytdl-raw-options', 'proxy='..proxy..','..ytdlrawoptions)
+            mp.set_property('http-proxy', proxy..'/')
+            --mp.set_property('ytdl-raw-options', 'proxy='..proxy..','..ytdlrawoptions)
+            mp.set_property_native('ytdl-raw-options', ytdlrawoptions)
+            --local ytdlrawoptions = mp.get_property_native('ytdl-raw-options', '')
+            --print(dump(ytdlrawoptions))
+        end
+        if arr[2] == 'play' then
+            --local pp = mp.get_property('playlist-pos')
+            --mp.commandv('playlist-remove', pp)
+            if audio == true then
+                mp.commandv('set', 'video', 'no')
+            end
+            if start ~= false then
+                mp.commandv('set', 'start', start)
+            end
+            if ipcMode == false then
+                if pipe == true then
+                    piper(url, false, proxy, hls)
+                    return
+                end
+                if qs['geometry'] and nogeometry == false then
+                    mpv(ourl, referer, proxy, '--geometry='..qs['geometry'])
+                    return
+                end
+                if autopip == true then
+                    ipc(ourl, 'replace')
+                else
+                    for link in string.gmatch(url, "[^%s]+") do
+
+
+                        if hook_count > 0 then
+                            mode = 'replace'
+                        end
+                        if playlist == false then
+                            mp.commandv('loadfile', link, mode)
+                        else
+                            --mp.commandv('loadlist', link, mode)
+                            iptv(url, referer, proxy, hls)
+                        end
+                        if hook_count > 0 then
+                            mp.commandv('loadfile', ourl, 'append')
+                        end
+                    end
+                end
+            else
+                ipc(ourl, 'append-play')
+            end
+        elseif arr[2] == 'stream' then
+            for link in string.gmatch(url, "[^%s]+") do
+                livestreamer(link, referer, proxy, hls)
+            end
+            --livestreamer(url, referer)
+        elseif arr[2] == 'ytdl' then
+            for link in string.gmatch(url, "[^%s]+") do
+                if audio == false then
+                    ytdl(link, referer, 'video')
+                else
+                    ytdl(link, referer, 'audio')
+                end
+            end
+            --ytdl(url, referer, 'video')
+        elseif arr[2] == 'mg' then
+            for link in string.gmatch(url, "[^%s]+") do
+                gallery(link, referer)
+            end
+            --ytdl(url, referer, 'audio')
+        elseif qs['app'] then
+            for link in string.gmatch(url, "[^%s]+") do
+                local app = qs['app']
+                app = atobUrl(app)
+                EA(link, referer, app)
+            end
+            --local app = qs['app']
+            --app = atobUrl(app)
+            --EA(url, referer, app)
+        end
+        hook_count = hook_count + 1
+    end
+end)
