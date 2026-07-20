@@ -1,11 +1,25 @@
 [opener]
+open = [
+  { run = 'nvim %s', block = true, for = "unix", desc = "Neovim" },
+  { run = "nvim %s", block = true, for = "windows", desc = "Neovim" },
+]
 edit = [
-  { run = 'nvim "$@"', block = true, for = "unix", desc = "Neovim" },
-  { run = "nvim %*", block = true, for = "windows", desc = "Neovim" },
-  { run = 'code "$@"', block = true, for = "unix", desc = "Vscode" },
-  { run = "code %*", block = true, for = "windows", desc = "Vscode" },
-  { run = 'zeditor "$@"', block = true, for = "unix", desc = "Zed" },
-  { run = "zed %*", block = true, for = "windows", desc = "Zed" },
+  { run = 'nvim %s', block = true, for = "unix", desc = "Neovim" },
+  { run = "nvim %s", block = true, for = "windows", desc = "Neovim" },
+  { run = 'code %s', block = true, for = "unix", desc = "Vscode" },
+  { run = "code %s", block = true, for = "windows", desc = "Vscode" },
+  { run = 'zeditor %s', block = true, for = "unix", desc = "Zed" },
+  { run = "zed %s", block = true, for = "windows", desc = "Zed" },
+]
+
+[open]
+rules = [
+  { mime = "text/*", use = "edit" },
+  { mime = "image/*", use = "open" },
+  { mime = "video/*", use = "open" },
+  { mime = "audio/*", use = "open" },
+  { mime = "application/pdf", use = "open" },
+  { mime = "*", use = "edit" },
 ]
 
 [preview]
