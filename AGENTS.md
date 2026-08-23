@@ -17,6 +17,7 @@
 - Raw equivalent: `sudo nixos-rebuild switch --flake /mnt/common/nixos#pc`
 - **Always `git add <new-files>` before rebuild** — Nix errors with "path does not exist" for untracked files
 - `FLAKE_PATH` is always `/mnt/common/nixos`
+- **After cloning on a new machine**: run `ya pack -i` inside `modules/shared/home-manager/packages/yazi/config` to restore yazi plugins/flavors (git-ignored; `package.toml` is the source of truth)
 
 ## Module Toggle Pattern
 
