@@ -3,7 +3,7 @@
 	url = https://github.com/qwarl/nvim.git
 [submodule "modules/shared/home-manager/packages/wezterm/config"]
 	path = modules/shared/home-manager/packages/wezterm/config
-	url = https://github.com/qwarl/wezterm-config
+	url = git@github.com:qwarl/wezterm-config.git
 [submodule "modules/shared/home-manager/packages/mpv/config"]
 	path = modules/shared/home-manager/packages/mpv/config
 	url = git@github.com:qwarl/mpv
