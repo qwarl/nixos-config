@@ -4,3 +4,6 @@
 [submodule "modules/shared/home-manager/packages/wezterm/config"]
 	path = modules/shared/home-manager/packages/wezterm/config
 	url = https://github.com/qwarl/wezterm-config
+[submodule "modules/shared/home-manager/packages/mpv/config"]
+	path = modules/shared/home-manager/packages/mpv/config
+	url = git@github.com:qwarl/mpv
