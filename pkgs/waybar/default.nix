@@ -2,6 +2,9 @@
   lib,
   fetchFromGitHub,
   waybar,
+  catch2_3,
+  stdenv,
+  runTests ? stdenv.buildPlatform.canExecute stdenv.hostPlatform,
 }:
 
 let
@@ -36,5 +39,8 @@ waybar.overrideAttrs (oldAttrs: {
     popd
   '';
 
+  # doInstallCheck = false;
+  doCheck = runTests;
   doInstallCheck = false;
+  nativeCheckInputs = [ catch2_3 ];
 })

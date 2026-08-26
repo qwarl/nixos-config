@@ -1,2 +1,4 @@
 modules/de-wm/hyprland/settings/waybar/config/colors.css
 **/hardware-configuration.nix
+modules/shared/home-manager/packages/yazi/config/plugins
+modules/shared/home-manager/packages/yazi/config/flavors
