@@ -1,4 +1,9 @@
 Host github.com
   HostName github.com
   User git
-  IdentityFile ~/.ssh/id_ed25519_github_sops
+  IdentityFile ~/.ssh/id_ed25519_github
+
+Host server
+  HostName 192.168.1.13
+  User server
+  IdentityFile ~/.ssh/id_ed25519_server

@@ -1,4 +1,10 @@
-{ lib, config, pkgs, ... }: {
+{
+  lib,
+  config,
+  pkgs,
+  ...
+}:
+{
 
   options = {
     sopsMod = lib.mkEnableOption "enables sopsMod";
@@ -15,10 +21,13 @@
       age.keyFile = "${config.home.homeDirectory}/.config/sops/age/keys.txt";
       secrets = {
         ssh_github_key = {
-          path = "${config.home.homeDirectory}/.ssh/id_ed25519_github_sops";
+          path = "${config.home.homeDirectory}/.ssh/id_ed25519_github";
         };
         ssh_server_key = {
-          path = "${config.home.homeDirectory}/.ssh/id_ed25519_server_sops";
+          path = "${config.home.homeDirectory}/.ssh/id_ed25519_server";
+        };
+        ssh_laplei_key = {
+          path = "${config.home.homeDirectory}/.ssh/id_ed25519_laplei";
         };
       };
     };
