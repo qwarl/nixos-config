@@ -148,6 +148,7 @@
                   gitMod = true;
                   mpvMod = true;
                   neovimMod = true;
+                  rcloneMod = true;
                   ripgrepMod = true;
                   tmuxMod = true;
                   vscodeMod = false;
@@ -165,7 +166,7 @@
                   #   inputs.plasma-manager.homeModules.plasma-manager
                 ];
               };
-              home-manager.users."hyprland" = import ./modules/users/hyprland.nix;
+              # home-manager.users."hyprland" = import ./modules/users/hyprland.nix;
               home-manager.extraSpecialArgs = { inherit inputs info; };
             }
           ];
@@ -197,6 +198,7 @@
                   ghMod = true;
                   gitMod = true;
                   neovimMod = true;
+                  rcloneMod = true;
                   ripgrepMod = true;
                   tmuxMod = true;
                   yaziMod = true;

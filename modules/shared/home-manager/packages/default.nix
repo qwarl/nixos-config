@@ -1,6 +1,7 @@
 {
   imports = [
     ./bat.nix
+    ./rclone
     ./direnv
     ./eza.nix
     ./fcitx5.nix
