@@ -12,5 +12,6 @@
     # ./tailscale.nix
     ./warp.nix
     ./cachix.nix
+    ./btrfs.nix
   ];
 }
