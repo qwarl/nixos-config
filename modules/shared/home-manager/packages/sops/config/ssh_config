@@ -2,8 +2,18 @@ Host github.com
   HostName github.com
   User git
   IdentityFile ~/.ssh/id_ed25519_github
+  IdentitiesOnly yes
 
 Host server
   HostName 192.168.1.13
   User server
   IdentityFile ~/.ssh/id_ed25519_server
+  IdentitiesOnly yes
+
+Host remote
+  HostName ssh.quannn.click
+  User server
+  Port 30000
+  IdentityFile ~/.ssh/id_ed25519_server
+  IdentitiesOnly yes
+

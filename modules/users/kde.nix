@@ -17,10 +17,10 @@
       ".local/share/xkb/symbols/vn-custom".source = ../../modules/custom-keyboard-layout/vn-optimize-v4_3;
 
       ".config/kxkbrc".text = ''
-[Layout]
-LayoutList=us,vn-custom
-Options=grp:rctrl_ralt_toggle
-'';
+        [Layout]
+        LayoutList=us,vn-custom
+        Options=grp:rctrl_ralt_toggle
+      '';
     };
   };
 
