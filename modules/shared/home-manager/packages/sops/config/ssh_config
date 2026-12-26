@@ -4,11 +4,25 @@ Host github.com
   IdentityFile ~/.ssh/id_ed25519_github
   IdentitiesOnly yes
 
-Host server
-  HostName 192.168.1.13
+Host codeberg.org
+  HostName codeberg.org
+  User git
+  IdentityFile ~/.ssh/id_ed25519_github
+  IdentitiesOnly yes
+
+Host linux-server
+  HostName 192.168.1.7
   User server
   IdentityFile ~/.ssh/id_ed25519_server
   IdentitiesOnly yes
+  HostKeyAlias linux-server
+
+Host win-server
+  HostName 192.168.1.7
+  User server
+  IdentityFile ~/.ssh/id_ed25519_server
+  IdentitiesOnly yes
+  HostKeyAlias win-server
 
 Host remote
   HostName ssh.quannn.click
