@@ -18,7 +18,7 @@ _fzf_comprun() {
   z) fzf --preview 'eza --tree --color=always {} | head -200' "$@" ;;
   export | unset) fzf --preview "eval 'echo $'{}" "$@" ;;
   ssh) fzf --preview 'dig {}' "$@" ;;
-  *) fzf --preview '~/Documents/bin/fzf-preview.sh {}' "$@" ;;
+  *) fzf --preview "$FLAKE_PATH/modules/shared/home-manager/packages/fzf/config/bin/fzf-preview.sh {}" "$@" ;;
   esac
 }
 
@@ -51,8 +51,8 @@ update() {
   fi
 
   local old_system=$(readlink -f /run/current-system)
-  sudo nix flake update --flake "$FLAKE_PATH"
-  sudo nixos-rebuild switch --flake "$FLAKE_PATH#$1"
+  nix flake update --flake "$FLAKE_PATH" || return
+  rebuild "$1" || return
   nvd diff "$old_system" /run/current-system 2>&1
 }
 

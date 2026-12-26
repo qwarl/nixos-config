@@ -23,11 +23,11 @@
       defaultOptions = [
         "--layout reverse"
         "--border"
-        "--preview '~/Documents/bin/fzf-preview.sh {}'"
+        "--preview '$FLAKE_PATH/modules/shared/home-manager/packages/fzf/config/bin/fzf-preview.sh {}'"
       ];
       # ctrl t
       fileWidget.command = "fd --hidden --type f --strip-cwd-prefix";
-      fileWidget.options = [ "--preview '~/Documents/bin/fzf-preview.sh {}'" ];
+      fileWidget.options = [ "--preview '$FLAKE_PATH/modules/shared/home-manager/packages/fzf/config/bin/fzf-preview.sh {}'" ];
     };
   };
 }

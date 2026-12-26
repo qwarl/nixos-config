@@ -1,2 +1,3 @@
-plugins/
+plugins/*
+!plugins/craft-office.yazi/
 flavors/

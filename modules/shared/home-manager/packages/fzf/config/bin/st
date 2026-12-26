@@ -1,12 +1,20 @@
 #!/usr/bin/env bash
 
-export TEMP=$(mktemp -u)
+export TEMP=$(mktemp)
 trap 'rm -f "$TEMP"' EXIT
 
 INITIAL_QUERY="${*:-}"
 TRANSFORMER='
-  rg_pat={q:1}      # The first word is passed to ripgrep
-  fzf_pat={q:2..}   # The rest are passed to fzf
+  if [[ $FZF_PROMPT == FILE* ]]; then
+    file_pat={q:1}
+    content_pat={q:2..}
+
+    printf "reload:sleep 0.1; tmp=\$(mktemp); find . -type f -not -path '*/.git/*' -print0 | FZF_DEFAULT_OPTS= FZF_DEFAULT_OPTS_FILE= fzf --read0 --filter=%q --print0 > \"\$tmp\"; if [[ -n %q ]]; then xargs -0 -r rg --column --line-number --no-heading --color=always --smart-case %q < \"\$tmp\" || true; else while IFS= read -r -d \"\" file; do printf \"%%s:1:\\n\" \"\$file\"; done < \"\$tmp\"; fi; rm -f \"\$tmp\"" "$file_pat" "$content_pat" "$content_pat"
+    exit
+  fi
+
+  rg_pat={q:1}
+  fzf_pat={q:2..}
 
   if ! [[ -r "$TEMP" ]] || [[ $rg_pat != $(cat "$TEMP") ]]; then
     echo "$rg_pat" > "$TEMP"
@@ -17,6 +25,9 @@ TRANSFORMER='
 fzf --ansi --disabled --query "$INITIAL_QUERY" \
   --with-shell 'bash -c' \
   --bind "start,change:transform:$TRANSFORMER" \
+  --prompt 'RG> ' \
+  --header 'Ctrl-F: file name mode / Ctrl-F again: ripgrep mode' \
+  --bind 'ctrl-f:transform:[[ $FZF_PROMPT == FILE* ]] && echo "change-prompt(RG> )+transform-query:echo \{q}" || echo "change-prompt(FILE> )+transform-query:echo \{q}"' \
   --color "hl:-1:underline,hl+:-1:underline:reverse" \
   --delimiter : \
   --preview 'bat --color=always {1} --highlight-line {2}' \

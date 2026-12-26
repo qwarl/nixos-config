@@ -3,14 +3,14 @@
 {
   home.packages = with pkgs; [
     btop-rocm
-    calibre
+    # calibre
     exiftool
     fastfetch
     ffmpeg
     file
     inputs.floorp.packages.${pkgs.stdenv.hostPlatform.system}.default
-    gamescope
-    gcc
+    # gamescope
+    # gcc
     git-lfs
     gridcraft
     go # for hyprls installs
@@ -19,7 +19,7 @@
     jq
     lazygit
     lm_sensors
-    lutris
+    # lutris
     mediainfo
     microsoft-edge
     ncdu
@@ -27,7 +27,7 @@
     nixd
     nixfmt
     nodejs
-    oversteer
+    # oversteer
     p7zip
     poppler
     python314
@@ -35,7 +35,7 @@
     resvg
     rustdesk-flutter
     rustup
-    steam
+    # steam
     telegram-desktop
     tldr
     tokei

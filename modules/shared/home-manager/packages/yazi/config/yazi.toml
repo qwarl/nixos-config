@@ -31,24 +31,16 @@ prepend_preloaders = [
   { mime = "{audio,video,image}/*", run = "mediainfo" },
   { mime = "application/subrip", run = "mediainfo" },
 
-  # Office Documents
-  { mime = "application/openxmlformats-officedocument.*", run = "office" },
-  { mime = "application/oasis.opendocument.*", run = "office" },
-  { mime = "application/ms-*", run = "office" },
-  { mime = "application/msword", run = "office" },
-  { url = "*.docx", run = "office" },
+  # Office documents and spreadsheets
+  { url = "*.{doc,docx,odt,rtf,xls,xlsx,xlsm,xlsb,ods}", run = "craft-office" },
 ]
 prepend_previewers = [
   # Replace magick, image, video with mediainfo
   { mime = "{audio,video,image}/*", run = "mediainfo" },
   { mime = "application/subrip", run = "mediainfo" },
 
-  # Office Documents
-  { mime = "application/openxmlformats-officedocument.*", run = "office" },
-  { mime = "application/oasis.opendocument.*", run = "office" },
-  { mime = "application/ms-*", run = "office" },
-  { mime = "application/msword", run = "office" },
-  { url = "*.docx", run = "office" },
+  # Office documents and spreadsheets
+  { url = "*.{doc,docx,odt,rtf,xls,xlsx,xlsm,xlsb,ods}", run = "craft-office" },
 ]
 
 [[plugin.prepend_fetchers]]
