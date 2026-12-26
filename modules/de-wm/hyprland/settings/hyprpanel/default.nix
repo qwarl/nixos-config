@@ -43,7 +43,6 @@
               ];
               middle = [
                 "cava"
-                "hypridle"
               ];
               right = [
                 "volume"
@@ -124,8 +123,6 @@
             name = "FiraMono Nerd Font";
             size = "1rem";
           };
-          matugen = true;
-          matugen_settings.mode = "dark";
         };
 
         wallpaper = {

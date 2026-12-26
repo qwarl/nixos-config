@@ -7,5 +7,6 @@
     username = builtins.elemAt info.users 0;
   };
 
-  waybarMod = true;
+  waybarMod = false;
+  noctaliaMod = true;
 }

@@ -12,28 +12,23 @@
     ../../modules/pc/system
     ../../modules/shared/system
 
-    inputs.fcitx5-lotus.nixosModules.fcitx5-lotus
-    inputs.auto-cpufreq.nixosModules.default
+    # inputs.auto-cpufreq.nixosModules.default
   ];
 
-  services.fcitx5-lotus = {
-    enable = true;
-    user = "hyprland";
-
-  programs.auto-cpufreq = {
-    enable = true;
-    settings = {
-      battery = {
-        ideapad_laptop_conservation_mode = true;
-        governor = "powersave";
-        turbo = "never";
-      };
-      charger = {
-        governor = "performance";
-        turbo = "auto";
-      };
-    };
-  };
+  # programs.auto-cpufreq = {
+  #   enable = true;
+  #   settings = {
+  #     battery = {
+  #       ideapad_laptop_conservation_mode = true;
+  #       governor = "powersave";
+  #       turbo = "never";
+  #     };
+  #     charger = {
+  #       governor = "performance";
+  #       turbo = "auto";
+  #     };
+  #   };
+  # };
 
   # Bootloader.
   boot = {
@@ -66,6 +61,7 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
+  services.upower.enable = true;
 
   # Set your time zone.
   time.timeZone = "Asia/Ho_Chi_Minh";
@@ -191,18 +187,13 @@
     };
   };
 
+  services.gnome.gnome-keyring.enable = true;
+  security.pam.services.login.enableGnomeKeyring = true;
+
   # Open ports in the firewall.
   networking.firewall.allowedTCPPorts = [
-    53317
-    30355
-    80
-    443
   ];
   networking.firewall.allowedUDPPorts = [
-    53317
-    30355
-    80
-    443
   ];
 
   # This value determines the NixOS release from which the default
@@ -229,7 +220,7 @@
   polkitModule = true;
   flakeMod = true;
   userCustom.modules.docker = {
-    enable = true;
+    enable = false;
     users = [ "hyprland" ];
   };
   enableExtraSwap = true;

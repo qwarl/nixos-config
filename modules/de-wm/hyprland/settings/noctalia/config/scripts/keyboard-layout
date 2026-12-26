@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+
+if [[ ${1:-} == next ]]; then
+  keyboard=$(hyprctl devices -j 2>/dev/null | jq -r '[.keyboards[] | select(.main == true) | .name][0] // empty' 2>/dev/null)
+  if [[ -n $keyboard ]]; then
+    hyprctl switchxkblayout "$keyboard" next
+  fi
+  exit
+fi
+
+layout=$(
+  hyprctl devices -j 2>/dev/null |
+    jq -r '[.keyboards[] | select(.main == true) | .active_keymap][0] // "Unknown"' 2>/dev/null
+)
+
+layout=${layout:-Unknown}
+case "$layout" in
+  "English (US)") short=US ;;
+  Vietnamese*) short=VN ;;
+  *)
+    if [[ $layout =~ \(([^()]*)\)$ ]]; then
+      short=${BASH_REMATCH[1]:0:3}
+    else
+      short=${layout:0:3}
+    fi
+    ;;
+esac
+
+jq -nc --arg short "$short" --arg layout "$layout" \
+  '{glyph: "keyboard", text: $short, tips: [["Layout", $layout]]}'

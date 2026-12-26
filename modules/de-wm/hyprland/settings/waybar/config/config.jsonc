@@ -74,12 +74,19 @@
       "8": "八",
       "9": "九",
       "10": "十",
+      "一": "一",
+      "二": "二",
+      "三": "三",
+      "四": "四",
+      "五": "五",
+      "六": "六",
+      "七": "七",
+      "八": "八",
+      "九": "九",
+      "十": "十",
       "urgent": "",
       "active": "",
       "default": ""
-    },
-    "persistent-workspaces": {
-      "*": 10
     },
     "on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({workspace = \"e-1\"})'",
     "on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({workspace = \"e+1\"})'"
@@ -260,7 +267,7 @@
   "custom/lock": {
     "format": "󰍁  ",
     "tooltip": false,
-    "on-click": "hyprlock"
+    "on-click": "noctalia msg session lock"
   },
   "custom/sleep": {
     "format": "⏾  ",
@@ -305,8 +312,8 @@
     "format-source-muted": "",
     "on-click": "wpctl set-mute @DEFAULT_SOURCE@ toggle",
     "on-click-right": "pavucontrol -t 4",
-    "on-scroll-up": "wpctl set-volume @DEFAULT_SOURCE@ 1%+",
-    "on-scroll-down": "wpctl set-volume @DEFAULT_SOURCE@ 1%-",
+    "on-scroll-up": "wpctl set-volume -l 1.0 @DEFAULT_SOURCE@ 1%+",
+    "on-scroll-down": "wpctl set-volume -l 1.0 @DEFAULT_SOURCE@ 1%-",
     "scroll-step": 1
   },
   "custom/notification": {
@@ -336,7 +343,6 @@
     "format-ethernet": "󰈀",
     "format-linked": "󰈀",
     "format-disconnected": "󰖪  Disconnected",
-    // "on-click": "~/.config/scripts/rofi-scripts/wifi-script/rofi-wifi-menu.sh",
     "tooltip-format": "{ifname} via {gwaddr}",
     "tooltip-format-wifi": "  {ipaddr} ({signalStrength}%)",
     "tooltip-format-ethernet": "{ipaddr}/{cidr}",
@@ -386,7 +392,7 @@
   "custom/screenshot": {
     "format": "󰹑 ",
     "on-click-middle": "/mnt/common/nixos/modules/de-wm/hyprland/settings/scripts/screenshot",
-    "on-click": "hyprshot -m region --clipboard-only"
+    "on-click": "noctalia msg screenshot-region --freeze-screen --copy-to-clipboard --no-save-to-file"
   },
   "bluetooth": {
     // "format": " {status}",

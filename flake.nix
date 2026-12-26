@@ -9,11 +9,11 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    plasma-manager = {
-      url = "github:nix-community/plasma-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.home-manager.follows = "home-manager";
-    };
+    # plasma-manager = {
+    #   url = "github:nix-community/plasma-manager";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    #   inputs.home-manager.follows = "home-manager";
+    # };
 
     yazi = {
       url = "github:sxyazi/yazi";
@@ -28,9 +28,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    fcitx5-lotus = {
-      url = "github:LotusInputMethod/fcitx5-lotus";
-      inputs.nixpkgs.follows = "nixpkgs";
+    ngosen = {
+      url = "github:qwarl/ngosen";
     };
 
     sops-nix = {
@@ -38,9 +37,18 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    auto-cpufreq = {
-      url = "github:AdnanHodzic/auto-cpufreq";
-      inputs.nixpkgs.follows = "nixpkgs";
+    # auto-cpufreq = {
+    #   url = "github:AdnanHodzic/auto-cpufreq";
+    #   inputs.nixpkgs.follows = "nixpkgs";
+    # };
+
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+    };
+
+    floorp = {
+      url = "github:Floorp-Projects/Floorp-Nix";
+      # inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # llama-cpp-rocm = {
@@ -53,7 +61,7 @@
       self,
       nixpkgs,
       home-manager,
-      plasma-manager,
+      # plasma-manager,
       ...
     }@inputs:
     let
@@ -108,7 +116,7 @@
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.sharedModules = [
-                plasma-manager.homeModules.plasma-manager
+                # plasma-manager.homeModules.plasma-manager
                 inputs.sops-nix.homeManagerModules.sops
               ];
               home-manager.users.quan = import ./modules/users/quan.nix;
@@ -160,12 +168,13 @@
                   sopsMod = true;
                 }
               ];
-              home-manager.users."kde" = {
-                imports = [
-                  ./modules/users/kde.nix
-                  #   inputs.plasma-manager.homeModules.plasma-manager
-                ];
-              };
+              home-manager.users.hyprland = import ./modules/users/hyprland.nix;
+              # home-manager.users."kde" = {
+              #   imports = [
+              #     ./modules/users/kde.nix
+              #     #   inputs.plasma-manager.homeModules.plasma-manager
+              #   ];
+              # };
               # home-manager.users."hyprland" = import ./modules/users/hyprland.nix;
               home-manager.extraSpecialArgs = { inherit inputs info; };
             }

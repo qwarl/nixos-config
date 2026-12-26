@@ -9,6 +9,38 @@ mkdir -p "$PICDIR" "$VIDDIR"
 # Tên file
 timestamp="$(date +%d-%m-%Y_%H-%M-%S)"
 
+# Chỉ chụp và báo thành công sau khi người dùng chọn được vùng hợp lệ.
+capture_selected() {
+    local mode="$1" destination="$2" geometry boxes output
+    case "$mode" in
+        region)
+            geometry="$(slurp -d 2>/dev/null)" || return 0
+            ;;
+        window)
+            boxes="$(hyprctl clients -j | jq -r '.[] | select(.mapped == true) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')"
+            [[ -n "$boxes" ]] || return 0
+            geometry="$(printf '%s\n' "$boxes" | slurp -r 2>/dev/null)" || return 0
+            ;;
+        output)
+            geometry="$(slurp -or 2>/dev/null)" || return 0
+            ;;
+        active_output)
+            geometry="$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | "\(.x),\(.y) \((.width / .scale) | round)x\((.height / .scale) | round)"')"
+            ;;
+    esac
+    [[ -n "$geometry" ]] || return 0
+
+    if [[ "$destination" == "file" ]]; then
+        output="$PICDIR/$timestamp.png"
+        grim -g "$geometry" "$output"
+        wl-copy --type image/png < "$output"
+        notify-send "Screenshot saved" "Image saved in $output and copied to the clipboard"
+    else
+        grim -g "$geometry" - | wl-copy --type image/png
+        notify-send "Screenshot saved" "Image copied to the clipboard"
+    fi
+}
+
 # Kiểm tra xem có đang quay màn hình không
 if pgrep -x "wf-recorder" > /dev/null; then
     notify-send "Recording" "Stopping recording..."
@@ -33,32 +65,32 @@ OPTIONS=(
   "󰜺  Cancel"
 )
 
-CHOICE="$(printf '%s\n' "${OPTIONS[@]}" | rofi -dmenu -i -p "Screen Action")" || exit 0
+CHOICE="$(printf '%s\n' "${OPTIONS[@]}" | noctalia dmenu -p "Screen Action")" || exit 0
 
 case "$CHOICE" in
   "  Area — save file")
-    hyprshot -m region -o "$PICDIR" -f "$timestamp.png" || notify-send "hyprshot failed"
+    capture_selected region file
     ;;
   "  Area — copy to clipboard")
-    hyprshot -m region --clipboard-only || notify-send "hyprshot failed"
+    capture_selected region clipboard
     ;;
   "  Window — save file")
-    hyprshot -m window -o "$PICDIR" -f "$timestamp.png" || notify-send "hyprshot failed"
+    capture_selected window file
     ;;
   "  Window — copy to clipboard")
-    hyprshot -m window --clipboard-only || notify-send "hyprshot failed"
+    capture_selected window clipboard
     ;;
   "󰍹  Monitor — save file")
-    hyprshot -m active -m output -o "$PICDIR" -f "$timestamp.png" || notify-send "hyprshot failed"
+    capture_selected active_output file
     ;;
   "󰍹  Monitor — copy to clipboard")
-    hyprshot -m active -m output --clipboard-only || notify-send "hyprshot failed"
+    capture_selected active_output clipboard
     ;;
   "󰍺  Full Screen — save file")
-    hyprshot -m output -o "$PICDIR" -f "$timestamp.png" || notify-send "hyprshot failed"
+    capture_selected output file
     ;;
   "󰍺  Full Screen — copy to clipboard")
-    hyprshot -m output --clipboard-only || notify-send "hyprshot failed"
+    capture_selected output clipboard
     ;;
   "󰑋  Area — Record (MP4 H.265)")
     notify-send "Recording" "Select area to start recording"

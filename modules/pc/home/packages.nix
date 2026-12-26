@@ -1,27 +1,23 @@
-{ pkgs, ... }:
+{ pkgs, inputs,... }:
 
 {
   home.packages = with pkgs; [
     btop-rocm
     calibre
-    deluge
-    dust
     exiftool
     fastfetch
     ffmpeg
     file
-    floorp-bin
+    inputs.floorp.packages.${pkgs.stdenv.hostPlatform.system}.default
     gamescope
     gcc
-    gemini-cli
     git-lfs
+    gridcraft
     go # for hyprls installs
     hydra-check
     imagemagick
     jq
     lazygit
-    libreoffice
-    llama-cpp-rocm
     lm_sensors
     lutris
     mediainfo
@@ -35,12 +31,10 @@
     p7zip
     poppler
     python314
-    qbittorrent
     rar
     resvg
     rustdesk-flutter
     rustup
-    spoofdpi
     steam
     telegram-desktop
     tldr
@@ -51,6 +45,7 @@
     vlang
     wget
     wl-clipboard
+    wordcraft
     yt-dlp
     zip
   ];

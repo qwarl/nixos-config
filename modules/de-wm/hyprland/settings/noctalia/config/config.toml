@@ -1,0 +1,270 @@
+[bar]
+order = ["default"]
+
+[bar.default]
+background_opacity = 0.0
+border_width = 0.0
+capsule = true
+capsule_fill = "surface"
+capsule_padding = 8
+capsule_radius = 7.0
+center = ["capture", "weather", "clock", "caffeine"]
+end = ["keyboard_layout", "nix-updates", "warp", "bluetooth", "group:network", "brightness", "battery", "battery2", "notifications", "tray", "session"]
+font_family = "FiraCode Nerd Font"
+font_scale = 0.85
+font_weight = 400
+layer = "top"
+margin_edge = 5
+margin_ends = 15
+padding = 0
+position = "top"
+shadow = false
+start = ["workspaces", "group:cpu", "group:gpu", "volume", "microphone"]
+thickness = 36
+widget_spacing = 4
+
+[shell.screenshot]
+freeze_screen = true
+save_to_file = false
+copy_to_clipboard = true
+
+[[bar.default.capsule_group]]
+fill = "surface"
+id = "cpu"
+members = ["cpu", "ram", "cpu-temp"]
+padding = 6
+radius = 7.0
+
+[[bar.default.capsule_group]]
+fill = "surface"
+id = "gpu"
+members = ["gpu", "vram", "gpu-temp"]
+padding = 6
+radius = 7.0
+
+[[bar.default.capsule_group]]
+fill = "surface"
+id = "network"
+members = ["network", "wifi-name"]
+padding = 6
+radius = 7.0
+
+[bluetooth]
+connect_when_enabled = true
+
+[location]
+auto_locate = false
+address = "Ho Chi Minh City, Vietnam"
+
+[notification]
+enable_daemon = true
+
+[wallpaper]
+enabled = true
+directory = "/mnt/common/nixos/modules/de-wm/hyprland/wallpapers"
+fill_mode = "crop"
+
+[wallpaper.default]
+path = "/mnt/common/nixos/modules/de-wm/hyprland/wallpapers/daniil-silantev-ou_9KZ6BJ-0-unsplash.jpg"
+
+[idle.behavior.screen-off]
+enabled = true
+timeout = 630
+action = "screen_off"
+
+[idle.behavior.lock]
+enabled = true
+timeout = 1200
+action = "lock"
+
+[idle.behavior.suspend]
+enabled = true
+timeout = 1800
+action = "lock_and_suspend"
+
+[osd.kinds]
+keyboard_layout = false
+
+[plugins]
+enabled = ["tordex/stdout", "dmopp/nixos-updates", "notoxus/vietnamese-lunar-calendar", "levi/warp"]
+
+[plugin_settings."notoxus/vietnamese-lunar-calendar"]
+calendar_placement = "floating"
+calendar_open_near_click = true
+
+[plugin_settings."dmopp/nixos-updates"]
+flake_dir = "/mnt/common/nixos"
+nixos_configuration = "pc"
+github_token_file = "/home/hyprland/.local/state/noctalia-nixos-updates/github-token"
+check_interval_hours = 1
+check_flatpak = false
+store_size = false
+cleanup_button = false
+
+[system.monitor]
+cpu_poll_seconds = 2.0
+cpu_temp_sensor_path = "/sys/class/hwmon/hwmon2/temp1_input"
+gpu_poll_seconds = 2.0
+memory_poll_seconds = 2.0
+
+[theme]
+builtin = "Catppuccin"
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "m3-content"
+
+[weather]
+enabled = true
+refresh_minutes = 5
+unit = "metric"
+
+[widget.battery]
+color = "tertiary"
+
+[widget.battery2]
+color = "tertiary"
+device = "BAT2"
+type = "battery"
+
+[widget.bluetooth]
+color = "primary"
+
+[widget.brightness]
+color = "secondary"
+
+[widget.caffeine]
+color = "primary"
+
+[widget.capture]
+type = "custom_button"
+color = "tertiary"
+glyph = "camera"
+tooltip = "Chụp vùng màn hình"
+
+[widget.capture.actions]
+left = "screenshot-region"
+right = "exec /mnt/common/nixos/modules/de-wm/hyprland/settings/scripts/screenshot"
+
+[widget.clock]
+color = "tertiary"
+format = "  {:%H:%M  %A %d %b}"
+tooltip_format = "{:%A, %d %B, %Y (%R)}"
+
+[widget.clock.actions]
+left = "panel-toggle control-center calendar"
+right = "panel-toggle notoxus/vietnamese-lunar-calendar:calendar"
+
+[control_center.calendar]
+show_events_card = false
+show_week_numbers = true
+
+[widget.cpu]
+color = "secondary"
+stat = "cpu_usage"
+type = "sysmon"
+visualization = "none"
+
+[widget.cpu-temp]
+color = "secondary"
+stat = "cpu_temp"
+type = "sysmon"
+visualization = "none"
+
+[widget.gpu]
+color = "secondary"
+stat = "gpu_usage"
+type = "sysmon"
+visualization = "none"
+
+[widget.gpu-temp]
+color = "secondary"
+stat = "gpu_temp"
+type = "sysmon"
+visualization = "none"
+
+[widget.keyboard_layout]
+color = "tertiary"
+type = "tordex/stdout:bar"
+cmd = "/mnt/common/nixos/modules/de-wm/hyprland/settings/noctalia/config/scripts/keyboard-layout"
+interval = 2
+interval_units = "1"
+json = true
+
+[widget.keyboard_layout.actions]
+left = "exec /mnt/common/nixos/modules/de-wm/hyprland/settings/noctalia/config/scripts/keyboard-layout next"
+
+[widget.nix-updates]
+type = "dmopp/nixos-updates:updates"
+color = "primary"
+show_count = true
+show_zero = true
+
+[widget.volume.actions]
+left = "exec /mnt/common/nixos/modules/de-wm/hyprland/settings/waybar/config/modules/switch-audio sink"
+middle = "exec pactl set-sink-mute @DEFAULT_SINK@ toggle"
+right = "exec /mnt/common/nixos/modules/de-wm/hyprland/settings/waybar/config/modules/switch-audio profile"
+scroll_up = "volume-up 1"
+scroll_down = "volume-down 1"
+
+[widget.microphone]
+color = "tertiary"
+device = "input"
+type = "volume"
+
+[widget.microphone.actions]
+left = "exec wpctl set-mute @DEFAULT_SOURCE@ toggle"
+right = "exec pavucontrol -t 4"
+scroll_up = "mic-volume-up 1"
+scroll_down = "mic-volume-down 1"
+
+[widget.network]
+color = "secondary"
+show_label = false
+
+[widget.wifi-name]
+type = "tordex/stdout:bar"
+cmd = "/mnt/common/nixos/modules/de-wm/hyprland/settings/noctalia/config/scripts/wifi-name"
+interval = 5
+interval_units = "1"
+json = true
+color = "secondary"
+
+[widget.privacy]
+color = "on_surface"
+
+[widget.ram]
+color = "secondary"
+stat = "ram_pct"
+type = "sysmon"
+visualization = "none"
+
+[widget.session]
+color = "tertiary"
+
+[widget.volume]
+color = "primary"
+
+[widget.vram]
+color = "secondary"
+stat = "gpu_vram"
+type = "sysmon"
+visualization = "none"
+
+[widget.warp]
+type = "levi/warp:warp"
+
+[widget.weather]
+color = "primary"
+show_condition = true
+show_temperature = true
+
+[widget.workspaces]
+capsule = true
+color = "secondary"
+focused_color = "primary"
+occupied_color = "tertiary"
+empty_color = "on_surface_variant"
+label_source = "name"
+monitors = ["*"]
+show_labels = true
+style = "minimal"

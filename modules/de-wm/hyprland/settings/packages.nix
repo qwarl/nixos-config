@@ -1,7 +1,6 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
-    matugen
     clipse
     dragon-drop
     grim
@@ -11,20 +10,19 @@
     kdePackages.qtsvg
     kdePackages.ffmpegthumbs
     kdePackages.kdegraphics-thumbnailers
+    luciole
     pulseaudio
     pavucontrol
-    rofi
     slurp
     wf-recorder
     xdg-user-dirs
     xdg-utils
 
     swaynotificationcenter
-    hyprpaper
-    hyprlock
+    nvd
     libnotify
   ];
 
-  dolphinMod = true;
+  dolphinMod = false;
   # hyprpanelMod = true;
 }

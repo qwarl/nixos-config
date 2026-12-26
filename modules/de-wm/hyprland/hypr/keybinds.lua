@@ -4,16 +4,13 @@
 
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/
 local save_location = os.getenv("HOME")
-local flake_path = os.getenv("FLAKE_PATH")
-local clipse_script = flake_path .. "/modules/de-wm/hyprland/settings/scripts/clipse-autopaste"
 local mainMod = "SUPER"
 local term = "wezterm"
-local fileManager = "dolphin"
+local fileManager = "luciole"
 
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(term))
-hl.bind(mainMod .. " + CTRL + ALT + L", hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + CTRL + ALT + L", hl.dsp.exec_cmd("noctalia msg session lock"))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
-hl.bind(mainMod .. " + M", hl.dsp.window.float({ action = "toggle" }))
 hl.bind(mainMod .. " + O", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + N", hl.dsp.layout("togglesplit"))
 
@@ -105,6 +102,26 @@ hl.define_submap("float", function()
 	hl.bind("catchall", hl.dsp.submap("reset"))
 end)
 
+-- Settings window mode
+hl.bind(mainMod .. " + M", hl.dsp.submap("settings"))
+hl.define_submap("settings", function()
+	hl.bind("F", hl.dsp.submap("mode"), { release = true })
+	hl.define_submap("mode", function()
+		hl.bind("L", function()
+			hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+			hl.dispatch(hl.dsp.submap("reset"))
+		end)
+		hl.bind("1", function()
+			hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+			hl.dispatch(hl.dsp.submap("reset"))
+		end)
+		hl.bind("2", function()
+			hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" }))
+			hl.dispatch(hl.dsp.submap("reset"))
+		end)
+	end)
+end)
+
 -- Scroll through existing workspaces with mainMod + scroll
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
@@ -115,8 +132,8 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- Change focus window
 hl.bind("ALT + Tab", function()
-	hl.dsp.window.cycle_next({ next = true })
-	hl.dsp.window.alter_zorder({ mode = "top" })
+	hl.dispatch(hl.dsp.window.cycle_next({ next = true }))
+	hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
 end)
 
 -- Change focus workspaces
@@ -136,11 +153,6 @@ hl.define_submap("apps", function()
 	hl.bind("B", hl.dsp.submap("browser"), { release = true })
 	hl.define_submap("browser", function()
 		hl.bind("F", function()
-			hl.dispatch(hl.dsp.exec_cmd("firefox"))
-			hl.dispatch(hl.dsp.submap("reset"))
-		end)
-
-		hl.bind("L", function()
 			hl.dispatch(hl.dsp.exec_cmd("floorp"))
 			hl.dispatch(hl.dsp.submap("reset"))
 		end)
@@ -174,13 +186,13 @@ hl.define_submap("apps", function()
 	hl.bind("catchall", hl.dsp.submap("reset"))
 end)
 
-hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("wezterm start --class clipse clipse && " .. clipse_script))
-hl.bind("ALT + Space", hl.dsp.exec_cmd("rofi -show drun"))
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("noctalia msg panel-toggle clipboard"))
+hl.bind("ALT + Space", hl.dsp.exec_cmd("noctalia msg panel-toggle launcher"))
 hl.bind("Print", hl.dsp.exec_cmd("hyprshot -m active -m output --clipboard-only"))
 
 -- binds?
 -- hl.bind("SUPER_L + SHIFT_L + S", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
-hl.bind(mainMod .. " + Shift_L + S", hl.dsp.exec_cmd("hyprshot -m region --clipboard-only"))
+hl.bind(mainMod .. " + Shift_L + S", hl.dsp.exec_cmd("noctalia msg screenshot-region"))
 -- hl.bind("SUPER_L + SHIFT_R + S", function() -- save region capture
 -- 	local time_format = os.date("%d-%m-%Y_%H-%M-%S") .. ".png" -- run everytime trigger
 -- 	hl.dsp.exec_cmd("hyprshot -m region -o " .. save_location .. " -f " .. time_format)

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+
+# Use the preferred physical default route, skipping a WARP tunnel if present.
+while IFS= read -r device; do
+  kind=$(nmcli -g GENERAL.TYPE device show "$device" 2>/dev/null)
+  case "$kind" in
+    wifi)
+      name=$(nmcli -g GENERAL.CONNECTION device show "$device" 2>/dev/null)
+      jq -nc --arg name "$name" '{visible: ($name != ""), text: $name, tips: [["Wi-Fi", $name]]}'
+      exit
+      ;;
+    ethernet)
+      jq -nc '{visible: false}'
+      exit
+      ;;
+  esac
+done < <(ip -j -4 route show default 2>/dev/null | jq -r 'sort_by(.metric // 0) | .[].dev' 2>/dev/null)
+
+jq -nc '{visible: false}'
